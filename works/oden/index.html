@@ -1066,6 +1066,7 @@ window.OdenScene={broth,plate,steam};
       this.over = false;
       this.pendingRows = [];
       this.lastLock = null;
+      this.blockedSpawn = null;
       this.chain = 0; this.chainRows = 0; this.bestChain = 0;
       this.spawn();
       return this;
@@ -1100,8 +1101,15 @@ window.OdenScene={broth,plate,steam};
       const cells = cellsFor(type,0);
       const width = 1 + Math.max(...cells.map(c => c.u));
       const piece = {id:++this._id,type,rot:0,x:Math.floor((W-width)/2),y:0,cells};
+      if (!this.valid(piece)) {
+        // Find where the ingredient meets the stack as it enters from above.
+        piece.y = -1 - Math.max(...cells.map(c => c.v));
+        while (this.valid(piece, 0, 1)) piece.y++;
+        this.blockedSpawn = piece;
+        this.over = true;
+        return null;
+      }
       this.next = this._pull();
-      if (!this.valid(piece)) { this.over = true; this.active = null; return null; }
       this.active = piece;
       return copyPiece(piece);
     }
@@ -1446,7 +1454,7 @@ function action(name){
 }
 function addRipple(x,y,strength=1){ripples.push({x,y,at:t,strength});if(ripples.length>12)ripples.shift();}
 function land(result){
- if(result.over){endGame();return;}groundAt=null;gesture=null;cookAt=t+(reduced.matches?0:70);simmerAt=t;motion=null;fallAcc=0;
+ if(result.over){showOverflow(result.piece);return;}groundAt=null;gesture=null;cookAt=t+(reduced.matches?0:70);simmerAt=t;motion=null;fallAcc=0;
  const previous=new Set(rowsBefore.map(r=>r.y));
  for(const row of model.rowStates())if(!previous.has(row.y))rowArrivals.set(row.y,t);
  freshReady.clear();
@@ -1461,7 +1469,7 @@ function land(result){
  if(result.readyRows.length)setStatus('小皿へ移動します');else showIdleStatus();
  updateUI();
 }
-function newActive(){groundAt=null;contactAt=-Infinity;touchedGround=false;lockResets=0;phase=null;motion=null;model.spawn();spawnAt=t;nextAt=t;fallAcc=0;if(model.over){endGame();return;}updateUI();showIdleStatus();}
+function newActive(){groundAt=null;contactAt=-Infinity;touchedGround=false;lockResets=0;phase=null;motion=null;model.spawn();spawnAt=t;nextAt=t;fallAcc=0;if(model.over){showOverflow(model.blockedSpawn);return;}updateUI();showIdleStatus();}
 function collect(rows=null){const groups=new Map();for(let y=0;y<H;y++){if(rows&&!rows.has(y))continue;for(let x=0;x<W;x++){const c=model.grid[y][x];if(!c)continue;const ox=x-c.u,oy=y-c.v,key=c.id+':'+ox+':'+oy;if(!groups.has(key))groups.set(key,{...c,ox,oy,cells:[]});groups.get(key).cells.push({...c,x,y});}}return [...groups.values()];}
 function fragmentFor(q){
  const minU=Math.min(...q.cells.map(c=>c.u)),minV=Math.min(...q.cells.map(c=>c.v)),maxU=Math.max(...q.cells.map(c=>c.u)),maxV=Math.max(...q.cells.map(c=>c.v));
@@ -1511,6 +1519,11 @@ function setPause(value){
  $('pauseScreen').hidden=!paused||!$('helpModal').hidden;
  if(paused){pauseMusic();sound.suspend();setStatus('一時停止');}else{realAt=performance.now();resumeMusic();sound.resume();if(phase&&phase.kind==='serve')setStatus('小皿へ移動します');else showIdleStatus();}
  updateUI();
+}
+function showOverflow(piece){
+ phase={kind:'overflow',at:t,piece,duration:1100,enter:piece===model.blockedSpawn};
+ gesture=null;motion=null;fallAcc=0;
+ render();
 }
 function endGame(){model.over=true;phase=null;frontBursts=[];fadeMusicAtEnd();$('resultCount').textContent=String(model.plates);$('resultCount').setAttribute('aria-label','消去した列数：'+model.plates);$('resultModal').hidden=false;setStatus('鍋がいっぱい');updateUI();$('restart').focus({preventScroll:true});}
 function reset(options={}){
@@ -1658,7 +1671,7 @@ function drawBoard(){
 
 }
 function clearMini(c,canvas){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height);const dpr=layout.dpr;c.setTransform(dpr,0,0,dpr,0,0);return {w:canvas.width/dpr,h:canvas.height/dpr};}
-function drawNext(){const {w,h}=clearMini(nc,nextCanvas);sceneArt.plate(nc,w,h,0);const d=art.dims(model.next,0),unit=Math.min(w*.67/d.w,h*.56/d.h,29),k=reduced.matches?1:out((t-nextAt)/220),s=.93+.07*k;nc.save();nc.translate(w*.5,h*.54);nc.scale(s,s);nc.shadowColor='rgba(75,50,25,.24)';nc.shadowBlur=4;nc.shadowOffsetY=2;art.draw(nc,model.next,0,0,-d.w*unit/2,-d.h*unit/2,unit);nc.restore();}
+function drawNext(){const {w,h}=clearMini(nc,nextCanvas);sceneArt.plate(nc,w,h,0);if(phase?.kind==='overflow')return;const d=art.dims(model.next,0),unit=Math.min(w*.67/d.w,h*.56/d.h,29),k=reduced.matches?1:out((t-nextAt)/220),s=.93+.07*k;nc.save();nc.translate(w*.5,h*.54);nc.scale(s,s);nc.shadowColor='rgba(75,50,25,.24)';nc.shadowBlur=4;nc.shadowOffsetY=2;art.draw(nc,model.next,0,0,-d.w*unit/2,-d.h*unit/2,unit);nc.restore();}
 function paintDishItems(c,w,h,items,alpha=1){c.save();c.globalAlpha=alpha;for(const f of items){const unit=f.size*w,fw=f.w*unit,fh=f.h*unit;c.save();c.translate(f.tx*w,f.ty*h);c.rotate(f.angle);c.shadowColor='rgba(46,44,21,.28)';c.shadowBlur=3;c.shadowOffsetY=2;c.drawImage(f.canvas,-fw/2,-fh/2,fw,fh);c.restore();}c.restore();}
 function flightProgress(f){if(!phase||phase.kind!=='serve')return 1;return clamp((t-phase.at-phase.liftTime-f.lag)/phase.flightTime);}
 // Heavy lift, accelerating suction, then a soft landing on the dish.
@@ -1739,6 +1752,12 @@ function drawFrontVapor(){
 }
 function drawFlights(){
  fx.setTransform(layout.dpr,0,0,layout.dpr,0,0);fx.clearRect(0,0,innerWidth,innerHeight);const br=layout.board,dr=layout.dish;
+ if(phase?.kind==='overflow'){
+  const p=phase.piece, unit=br.width/W;
+  const arrival=phase.enter&&!reduced.matches?out((t-phase.at)/230):1;
+  const y=p.y-(1-arrival)*.85;
+  art.draw(fx,p.type,p.rot,0,br.left+p.x*unit,br.top+y*unit,unit);
+ }
  if(phase&&phase.kind==='serve'&&!reduced.matches){
   for(const f of phase.fragments){const p=flightProgress(f);if(p>=1||(!phase.committed&&p<=0))continue;const e=phase.surge?suctionEase(p):ease(p),fromX=br.left+(f.x+f.w/2)*br.width/W,fromY=br.top+(f.y+f.h/2-.10)*br.height/H,toX=dr.left+f.tx*dr.width,toY=dr.top+f.ty*dr.height,x=lerp(fromX,toX,e)+Math.sin(p*Math.PI)*(5+phase.power*1.5),y=lerp(fromY,toY,e)-Math.sin(p*Math.PI)*Math.min(90,innerHeight*(.075+phase.power*.012)),startUnit=br.width/W,endUnit=f.size*dr.width,unit=lerp(startUnit,endUnit,e)*(1+(.025+phase.power*.009)*Math.sin(p*Math.PI));
    if(phase.surge&&p>.24&&p<.9){
@@ -1861,6 +1880,13 @@ function resize(){
  fxCanvas.width=Math.round(vw*dpr);fxCanvas.height=Math.round(vh*dpr);layout.steamDpr=Math.min(dpr,1.25);steamCanvas.width=Math.round(vw*layout.steamDpr);steamCanvas.height=Math.round(vh*layout.steamDpr);lastSteamRenderAt=-Infinity;frontCanvas.width=fxCanvas.width;frontCanvas.height=fxCanvas.height;layout.shelf=document.querySelector('.upper-shelf').getBoundingClientRect();layout.board=board.getBoundingClientRect();layout.dish=dishCanvas.getBoundingClientRect();layout.pot=$('pot').getBoundingClientRect();layout.boardScale=board.width/BW;frameCount=0;render();
 }
 function step(dt){
+ if(phase?.kind==='overflow'){
+  if(document.hidden || !$('helpModal').hidden)return;
+  t+=dt;
+  if(t-phase.at>=phase.duration)endGame();
+  else render();
+  return;
+ }
  if(!paused&&!model.over){
   t+=dt;
   if(plateDeparture&&t>=plateDeparture.at+plateDeparture.duration){lastDish=[];plateDeparture=null;}
@@ -1901,7 +1927,7 @@ touchArea.addEventListener('pointerup',e=>{if(!gesture||gesture.pointer!==e.poin
 });
 function cancelGesture(e){if(gesture&&gesture.pointer===e.pointerId)gesture=null;}
 touchArea.addEventListener('pointercancel',cancelGesture);touchArea.addEventListener('lostpointercapture',cancelGesture);touchArea.addEventListener('contextmenu',e=>e.preventDefault());
-function openHelp(){helpLoopAt=performance.now();helpWasPaused=paused;focusBeforeModal=document.activeElement;helpFromTitle=titleOpen;if(helpFromTitle){titleOpen=false;syncTitle();}$('helpModal').hidden=false;setPause(true);startHelpAnimation();requestAnimationFrame(()=>$('closeHelp').focus({preventScroll:true}));}
+function openHelp(){if(phase?.kind==='overflow')return;helpLoopAt=performance.now();helpWasPaused=paused;focusBeforeModal=document.activeElement;helpFromTitle=titleOpen;if(helpFromTitle){titleOpen=false;syncTitle();}$('helpModal').hidden=false;setPause(true);startHelpAnimation();requestAnimationFrame(()=>$('closeHelp').focus({preventScroll:true}));}
 function closeHelp(){stopHelpAnimation();$('helpModal').hidden=true;setPause(helpWasPaused);if(helpFromTitle){titleOpen=true;syncTitle();helpFromTitle=false;}if(focusBeforeModal&&focusBeforeModal.focus)focusBeforeModal.focus({preventScroll:true});}
 $('pause').addEventListener('click',()=>setPause(!paused));$('resume').addEventListener('click',()=>setPause(false));$('help').addEventListener('click',openHelp);$('closeHelp').addEventListener('click',closeHelp);$('restart').addEventListener('click',()=>reset());$('startGame').addEventListener('click',startGame);$('titleHowTo').addEventListener('click',openHelp);
 $('sound').addEventListener('click',toggleAllAudio);

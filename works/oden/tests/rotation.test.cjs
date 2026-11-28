@@ -150,3 +150,23 @@ test('repeated grounded turns preserve collision validity and bounded movement',
     assert.ok(Math.abs(model.active.y - before.y) <= 2);
   }
 });
+
+test('blocked next ingredient stops at the first collision above the pot', () => {
+  const model = makeModel('tamago', 0, 10);
+  model.active = null;
+  model.next = 'chikuwa';
+  block(model, 3, 2);
+  block(model, 3, 0);
+  const grid = JSON.stringify(model.grid);
+
+  assert.equal(model.spawn(), null);
+  assert.equal(model.over, true);
+  assert.equal(model.active, null);
+  const piece = model.blockedSpawn;
+  assert.deepEqual([piece.type, piece.x, piece.y], ['chikuwa', 3, -4]);
+  assert.equal(model.valid(piece), true);
+  assert.equal(model.valid(piece, 0, 1), false);
+  assert.equal(JSON.stringify(model.grid), grid);
+  model.reset();
+  assert.equal(model.blockedSpawn, null);
+});
