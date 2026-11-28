@@ -1,0 +1,93 @@
+{
+  "schema": "yumaniwa-change-plan-lock/0.2",
+  "planDigest": "ad03b2cedc2129988d8f76fbd978b4881ab4cda1901bdb6e55af9eaefa8f9d37",
+  "plan": {
+    "schema": "yumaniwa-change-plan/0.2",
+    "changeId": "oden-input-help-release",
+    "revision": 0,
+    "status": "READY",
+    "repository": "SukimaStock/yumaniwa-town",
+    "change": "Publish approved mouse and touch help.",
+    "planLevel": "full",
+    "classes": [
+      "WORK"
+    ],
+    "authority": [
+      "Standard",
+      "Owner Decision",
+      "HQ Review"
+    ],
+    "environment": "staging-production",
+    "baseSha": "815396177934c386328d20648e2556beed19eb86",
+    "canonicalSources": [
+      "works/oden/index.html",
+      "data/work-lifecycle.json",
+      "CHANGE-PLAN.md",
+      "CHANGE-OPERATIONS.md",
+      "tools/change-risk-policy.cjs"
+    ],
+    "allowedPaths": [
+      ".change-plans/oden-input-help-release/r0.lock.json",
+      "works/oden/index.html"
+    ],
+    "conditionalPaths": [],
+    "forbiddenPaths": [
+      "tools/**",
+      ".github/**",
+      "engine/**",
+      "data/**",
+      "works/oden/assets/**",
+      "works/oden/style.css"
+    ],
+    "expectedChanges": [
+      "Promote only the help UI and detection from staging PRs 1008 and 1009."
+    ],
+    "staticChecks": [
+      "node-syntax"
+    ],
+    "manualChecks": [
+      "Verify title and in-game help with mobile compatibility clicks, touch, mouse and keyboard."
+    ],
+    "impactChecks": [
+      "work.runtime",
+      "work.regression",
+      "risk.high-risk-review"
+    ],
+    "impactExclusions": [],
+    "rollback": "Revert this PR only.",
+    "outOfScope": [
+      "Game logic, input, sound and other works"
+    ],
+    "promotion": "Selective production publication after staging verification.",
+    "unverified": [
+      "Post-deployment physical device appearance."
+    ],
+    "ownerDecisions": [
+      "Author verified mobile fix and requested production release."
+    ],
+    "hqDecisions": [
+      "Existing renderer contract covers the selected change. No shared runtime change."
+    ],
+    "rulesApplied": [
+      "Selective work-local PR and release checks"
+    ],
+    "testPlan": [
+      "ODEN regression suite, scope/risk/impact and required CI, verify Pages HTML."
+    ],
+    "problem": "Existing controls are unclear to mouse players.",
+    "currentContract": "ODEN has no editable fields; buttons and gestures handle game input.",
+    "whyExistingIsInsufficient": "Existing help uses only touch terminology.",
+    "design": "Apply accepted staging help patch.",
+    "alternativesRejected": [
+      "Cancel all touch or pointer events."
+    ],
+    "migration": "No data migration.",
+    "compatibility": "Preserve scrolling, pinch behavior, keyboard and touch input.",
+    "boundaryCases": [
+      "Touch compatibility click and generic click",
+      "Desktop keyboard",
+      "In-game entry"
+    ],
+    "promotionRisk": "Work-local HTML only."
+  }
+}
