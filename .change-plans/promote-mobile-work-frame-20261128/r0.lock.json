@@ -1,0 +1,108 @@
+{
+  "schema": "yumaniwa-change-plan-lock/0.2",
+  "planDigest": "36970411a30da697d11b69a8e30efa49cfcd00e2a24c44f722ff493475198365",
+  "plan": {
+    "schema": "yumaniwa-change-plan/0.2",
+    "status": "READY",
+    "repository": "SukimaStock/yumaniwa-town",
+    "environment": "staging-production",
+    "baseSha": "81cf9e897475fbbd2725a7df86c09ad63ab8359d",
+    "changeId": "promote-mobile-work-frame-20261128",
+    "revision": 0,
+    "change": "Promote the accepted mobile town frame from Staging #996 to existing production works",
+    "planLevel": "full",
+    "classes": [
+      "SYSTEM",
+      "WORK",
+      "CONTENT"
+    ],
+    "authority": [
+      "Standard",
+      "HQ Review",
+      "Owner Decision"
+    ],
+    "canonicalSources": [
+      "AGENTS.md",
+      "OPERATIONS.md",
+      "RELEASE-WORKFLOW.md",
+      "Staging PR #996 merged and deployed at 798ae2ca7d9754703f9e126113d6f6a55c2d9e47",
+      "production main 81cf9e897475fbbd2725a7df86c09ad63ab8359d"
+    ],
+    "allowedPaths": [
+      ".change-plans/promote-mobile-work-frame-20261128/r0.lock.json",
+      "main.js",
+      "data/works.js",
+      "phone-layout.js",
+      "dotweather-peek-on-tap.js",
+      "style.css",
+      "index.html",
+      "OPERATIONS.md",
+      "tests/test-mobile-work-frame.mjs"
+    ],
+    "conditionalPaths": [],
+    "forbiddenPaths": [
+      "engine/**",
+      "works/**",
+      ".github/**",
+      "tools/**"
+    ],
+    "expectedChanges": [
+      "Mobile frame behavior, metadata, recurring registration procedure, regression tests, affected cache revisions."
+    ],
+    "ownerDecisions": [
+      "The author explicitly approved production promotion of the mobile frame policy previously accepted on Staging."
+    ],
+    "hqDecisions": [
+      "Shared frame computes available bounds, stores opted-in idle hiding per work and defaults new works to visible knob; use registered aspect ratio."
+    ],
+    "staticChecks": [
+      "change-operations-regression",
+      "node-syntax"
+    ],
+    "manualChecks": [
+      "iOS Safari safe area, zoom and orientation with browser chrome"
+    ],
+    "impactChecks": [
+      "os.previous-gate",
+      "os.provenance",
+      "os.regression",
+      "risk.high-risk-review",
+      "runtime.mobile-desktop",
+      "runtime.regression",
+      "runtime.rollback",
+      "runtime.shared",
+      "surface.shared",
+      "works.analytics-id",
+      "works.direct-route",
+      "works.release-validator",
+      "works.search-share",
+      "works.town-awareness",
+      "works.venue-menu"
+    ],
+    "impactExclusions": [],
+    "rollback": "Revert the single production PR.",
+    "outOfScope": [
+      "Adding the two unpublished staging works, gameplay or save changes, replacing the recently published OGP or other unrelated HTML."
+    ],
+    "promotion": "Explicit owner approval to promote the audited and implemented Staging #996 mobile frame to production in this conversation.",
+    "unverified": [
+      "Physical Safari and device-specific insets."
+    ],
+    "alternativesRejected": [
+      "Permanently reserving a strip where adequate margins already exist."
+    ],
+    "boundaryCases": [
+      "Short portrait, landscape, compact touch versus tablets, immersive reveal, responsive work and reader"
+    ],
+    "testPlan": [
+      "All registered works at multiple viewports, collapse and reopen, uniform scaling, immersive reveal and no geometry change."
+    ],
+    "problem": "The collapsed knob can overlap the touch surface or the mobile bar stays expanded.",
+    "currentContract": "The player embeds every town work and supplies navigation back to the town.",
+    "whyExistingIsInsufficient": "Device size and frame presets can override intended layout and overlap interactive pixels.",
+    "design": "Per-work idle policy, geometry-aware safe area fitting and uniform scaling.",
+    "migration": "No storage change.",
+    "compatibility": "Keep URLs, work controls, reader, desktop layouts and existing loading behavior.",
+    "promotionRisk": "Shared player for 13 existing production works; preserve production catalog, reader, OGP, debug settings and previously released URLs."
+  }
+}
