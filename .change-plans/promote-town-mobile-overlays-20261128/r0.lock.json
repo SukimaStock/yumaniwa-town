@@ -1,0 +1,99 @@
+{
+  "schema": "yumaniwa-change-plan-lock/0.2",
+  "planDigest": "9c5e6a61b0aff7c94b5201211b9dadead0468f803c34cd0c24a70e6826efa568",
+  "plan": {
+    "schema": "yumaniwa-change-plan/0.2",
+    "status": "READY",
+    "repository": "SukimaStock/yumaniwa-town",
+    "environment": "staging-production",
+    "baseSha": "524330d3881f50f49de4b1437c126d112bfc6d60",
+    "changeId": "promote-town-mobile-overlays-20261128",
+    "revision": 0,
+    "change": "Promote audited town overlay fixes for map, updates, and newspaper navigation",
+    "planLevel": "full",
+    "classes": [
+      "SYSTEM",
+      "CONTENT"
+    ],
+    "authority": [
+      "Standard",
+      "HQ Review",
+      "Owner Decision"
+    ],
+    "canonicalSources": [
+      "AGENTS.md",
+      "OPERATIONS.md",
+      "RELEASE-WORKFLOW.md",
+      "Production base 524330d3881f50f49de4b1437c126d112bfc6d60",
+      "Staging #999 12b532c1641fc5c79576bb009e8590ce7161b7fb",
+      "Staging #1000 2f9ca92422b6520e9dfbf7213f5b93b959b32ed9"
+    ],
+    "allowedPaths": [
+      ".change-plans/promote-town-mobile-overlays-20261128/r0.lock.json",
+      "style.css",
+      "main.js",
+      "town-update-sign.js",
+      "index.html",
+      "tests/test-town-mobile-overlays.mjs"
+    ],
+    "conditionalPaths": [],
+    "forbiddenPaths": [
+      "works/**",
+      "data/**",
+      "engine/**",
+      ".github/**",
+      "tools/**"
+    ],
+    "expectedChanges": [
+      "Keep all seven landscape station map targets and its close button accessible after safe-area fitting.",
+      "When paging the update sign start at the top; when returning from a detail restore the same list page, item and scroll; reopening starts fresh.",
+      "Shelf back and reader back have at least 44px tap targets; a single return gesture cannot reopen ODEN underneath a scrolled facility menu.",
+      "Hide optional developer entry while newspaper rack is open, restoring it when the shelf closes."
+    ],
+    "ownerDecisions": [
+      "Author requested production deployment of the fixes tested and deployed in #999 and #1000."
+    ],
+    "hqDecisions": [
+      "Keep existing navigation, map art and entries, content and game state. Adjust current components and the existing close activation only."
+    ],
+    "staticChecks": [
+      "node-syntax"
+    ],
+    "manualChecks": [
+      "Real-device notched phone, browser chrome and note-navigation gestures"
+    ],
+    "impactChecks": [
+      "risk.high-risk-review",
+      "runtime.mobile-desktop",
+      "runtime.regression",
+      "runtime.rollback",
+      "runtime.shared",
+      "surface.shared"
+    ],
+    "impactExclusions": [],
+    "rollback": "Revert the isolated production promotion PR.",
+    "outOfScope": [
+      "Other Staging changes, work content, OGP and production debug policy."
+    ],
+    "promotion": "Owner authorized production promotion of the tested Staging #999 and #1000 changes in this conversation.",
+    "unverified": [
+      "Physical Safari and Android gestures"
+    ],
+    "alternativesRejected": [
+      "Replacing station map or changing game affordances."
+    ],
+    "boundaryCases": [
+      "Landscape notched phone, small portrait, existing menu scroll 184px or 240px, reader and shelf nested back, detail return on a later page and fresh reopen."
+    ],
+    "testPlan": [
+      "Re-run the staged overlay suite against production with default developer entry disabled and explicit dev opt-in, shared 13-work frame suite, production safety tests, live HTTP hash checks."
+    ],
+    "problem": "On small mobile screens map controls are clipped, list position is lost, and shelf/reader return hit targets can allow a second action underneath.",
+    "currentContract": "Station map has seven destinations and close; town update sign has paged list/detail; note shelf and reader return through facility UI.",
+    "whyExistingIsInsufficient": "Viewport sizing and current event/scroll ownership can clip controls and replay the same gesture at the wrong destination.",
+    "design": "Fit map media and toolbar within available screen, explicit list page/scroll restoration, and a single consumed return activation per gesture with appropriately sized controls.",
+    "migration": "No persistence schema changes.",
+    "compatibility": "Preserve portrait map, existing navigation and URLs, keyboard/pointer interactions, catalog and gameplay.",
+    "promotionRisk": "Scoped shared town HTML/CSS and runtime; preserve production OGP, published works and previous mobile frame behavior."
+  }
+}
