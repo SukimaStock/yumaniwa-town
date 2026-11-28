@@ -1,0 +1,91 @@
+{
+  "schema": "yumaniwa-change-plan-lock/0.2",
+  "planDigest": "1ed6609a0bd350a82937cc36482bf8c495c1f7e38af37435f57ab7477e0c02b0",
+  "plan": {
+    "schema": "yumaniwa-change-plan/0.2",
+    "changeId": "oden-scattered-serve-prod",
+    "revision": 0,
+    "status": "READY",
+    "repository": "SukimaStock/yumaniwa-town",
+    "change": "Scatter the original reward bubble positions when serving three or more rows.",
+    "planLevel": "full",
+    "classes": [
+      "WORK"
+    ],
+    "authority": [
+      "Standard",
+      "Owner Decision",
+      "HQ Review"
+    ],
+    "environment": "staging-production",
+    "baseSha": "6b3d85aef108f85085c9a930caaa07faa2e5b4a0",
+    "canonicalSources": [
+      "works/oden/index.html",
+      "data/work-lifecycle.json",
+      "CHANGE-PLAN.md",
+      "CHANGE-OPERATIONS.md",
+      "tools/change-risk-policy.cjs"
+    ],
+    "allowedPaths": [
+      ".change-plans/oden-scattered-serve-prod/r0.lock.json",
+      "works/oden/index.html"
+    ],
+    "conditionalPaths": [],
+    "forbiddenPaths": [
+      "tools/**",
+      ".github/**",
+      "engine/**",
+      "data/**",
+      "works/oden/assets/**",
+      "works/oden/style.css"
+    ],
+    "expectedChanges": [
+      "Apply the approved visual preview patch to three bubble emission/drawing sites."
+    ],
+    "staticChecks": [
+      "node-syntax"
+    ],
+    "manualChecks": [
+      "Check the 4- and 6-row comparison preview and verify live HTML."
+    ],
+    "impactChecks": [
+      "work.runtime",
+      "work.regression",
+      "risk.high-risk-review"
+    ],
+    "impactExclusions": [],
+    "rollback": "Revert this PR only.",
+    "outOfScope": [
+      "Game logic, input, sound and other works"
+    ],
+    "promotion": "Publish the approved bubble position change via staging then production.",
+    "unverified": [
+      "Physical device verification of final SHA."
+    ],
+    "ownerDecisions": [
+      "Author approved the scatter preview and explicitly requested production publication."
+    ],
+    "hqDecisions": [
+      "Existing renderer contract covers the selected change. No shared runtime change."
+    ],
+    "rulesApplied": [
+      "Selective work-local PR and release checks"
+    ],
+    "testPlan": [
+      "ODEN regression suite, scope/risk/impact and required CI, verify Pages HTML."
+    ],
+    "problem": "Bubbles align in visually distracting rows.",
+    "currentContract": "Canvas serves cooked rows and renders broth bubbles.",
+    "whyExistingIsInsufficient": "Multirow bubbles align into a grid.",
+    "design": "Use approved deterministic offsets when three or more rows clear.",
+    "alternativesRejected": [
+      "Changing the bubble artwork or count."
+    ],
+    "migration": "No data migration.",
+    "compatibility": "Game rules and small clears retain existing behavior.",
+    "boundaryCases": [
+      "Two rows vs three rows and reduced motion."
+    ],
+    "promotionRisk": "Isolated change to released game rendering."
+  }
+}
