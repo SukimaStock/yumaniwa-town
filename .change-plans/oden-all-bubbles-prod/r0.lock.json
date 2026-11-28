@@ -1,0 +1,91 @@
+{
+  "schema": "yumaniwa-change-plan-lock/0.2",
+  "planDigest": "043fce6bc66671ef99d77e6572136aacd3eb9065a9af68d4617e9b27fd53121a",
+  "plan": {
+    "schema": "yumaniwa-change-plan/0.2",
+    "changeId": "oden-all-bubbles-prod",
+    "revision": 0,
+    "status": "READY",
+    "repository": "SukimaStock/yumaniwa-town",
+    "change": "Scatter the original reward bubble positions during simmer and all clears; cache bubble shading and limit scene painting to 60 Hz.",
+    "planLevel": "full",
+    "classes": [
+      "WORK"
+    ],
+    "authority": [
+      "Standard",
+      "Owner Decision",
+      "HQ Review"
+    ],
+    "environment": "staging-production",
+    "baseSha": "3fdb23763de4276c8763f23ca77c764688a85ab9",
+    "canonicalSources": [
+      "works/oden/index.html",
+      "data/work-lifecycle.json",
+      "CHANGE-PLAN.md",
+      "CHANGE-OPERATIONS.md",
+      "tools/change-risk-policy.cjs"
+    ],
+    "allowedPaths": [
+      ".change-plans/oden-all-bubbles-prod/r0.lock.json",
+      "works/oden/index.html"
+    ],
+    "conditionalPaths": [],
+    "forbiddenPaths": [
+      "tools/**",
+      ".github/**",
+      "engine/**",
+      "data/**",
+      "works/oden/assets/**",
+      "works/oden/style.css"
+    ],
+    "expectedChanges": [
+      "Scatter simmer, contact and all serve bubbles, reuse gradient texture and limit high refresh repaints."
+    ],
+    "staticChecks": [
+      "node-syntax"
+    ],
+    "manualChecks": [
+      "Exercise 1, 2 and 4 row clears in Chromium; compare gradient allocations and verify Pages."
+    ],
+    "impactChecks": [
+      "work.runtime",
+      "work.regression",
+      "risk.high-risk-review"
+    ],
+    "impactExclusions": [],
+    "rollback": "Revert this PR only.",
+    "outOfScope": [
+      "Game logic, input, sound and other works"
+    ],
+    "promotion": "Publish the approved bubble position change via staging then production.",
+    "unverified": [
+      "Device temperature and final physical-device appearance are unmeasured."
+    ],
+    "ownerDecisions": [
+      "Author requested extending the published scatter effect to all rows and mitigating heat."
+    ],
+    "hqDecisions": [
+      "Existing renderer contract covers the selected change. No shared runtime change."
+    ],
+    "rulesApplied": [
+      "Selective work-local PR and release checks"
+    ],
+    "testPlan": [
+      "ODEN regression suite, scope/risk/impact and required CI, verify Pages HTML."
+    ],
+    "problem": "Bubbles align in visually distracting rows.",
+    "currentContract": "Canvas serves cooked rows and renders broth bubbles.",
+    "whyExistingIsInsufficient": "Multirow bubbles align into a grid.",
+    "design": "Extend spatial offsets to every row and cache bubble rendering; keep simulation timing independent of painting.",
+    "alternativesRejected": [
+      "Changing the bubble artwork or count."
+    ],
+    "migration": "No data migration.",
+    "compatibility": "Game rules retain existing behavior.",
+    "boundaryCases": [
+      "Two rows vs three rows and reduced motion."
+    ],
+    "promotionRisk": "Isolated change to released game rendering."
+  }
+}
