@@ -1,0 +1,92 @@
+{
+  "schema": "yumaniwa-change-plan-lock/0.2",
+  "planDigest": "61c21de5981f1b316f1177396a4c0c96e81aa65fc448d22dbdd66819ac031298",
+  "plan": {
+    "schema": "yumaniwa-change-plan/0.2",
+    "changeId": "oden-touch-guard-prod",
+    "revision": 0,
+    "status": "READY",
+    "repository": "SukimaStock/yumaniwa-town",
+    "change": "Suppress native copy and long-press selection in ODEN and promote the accepted title fade fix.",
+    "planLevel": "full",
+    "classes": [
+      "WORK"
+    ],
+    "authority": [
+      "Standard",
+      "Owner Decision",
+      "HQ Review"
+    ],
+    "environment": "staging-production",
+    "baseSha": "72171c23fccde054b324ecc5098f88068990fba6",
+    "canonicalSources": [
+      "works/oden/index.html",
+      "data/work-lifecycle.json",
+      "CHANGE-PLAN.md",
+      "CHANGE-OPERATIONS.md",
+      "tools/change-risk-policy.cjs"
+    ],
+    "allowedPaths": [
+      ".change-plans/oden-touch-guard-prod/r0.lock.json",
+      "works/oden/index.html"
+    ],
+    "conditionalPaths": [],
+    "forbiddenPaths": [
+      "tools/**",
+      ".github/**",
+      "engine/**",
+      "data/**",
+      "works/oden/assets/**",
+      "works/oden/style.css"
+    ],
+    "expectedChanges": [
+      "Apply work-local selection and callout CSS and prevent native copy, selectstart and contextmenu events.",
+      "Production includes the exact accepted staging title fade patch."
+    ],
+    "staticChecks": [
+      "node-syntax"
+    ],
+    "manualChecks": [
+      "Check title fade, start, help, touch input and event cancellation."
+    ],
+    "impactChecks": [
+      "work.runtime",
+      "work.regression",
+      "risk.high-risk-review"
+    ],
+    "impactExclusions": [],
+    "rollback": "Revert this PR only.",
+    "outOfScope": [
+      "Game logic, input, sound and other works"
+    ],
+    "promotion": "Selective production publication after staging verification.",
+    "unverified": [
+      "Native iPad Safari long-press loupe on final SHA."
+    ],
+    "ownerDecisions": [
+      "Author confirmed logo improvement on staging and requested publication plus copy and magnifier suppression."
+    ],
+    "hqDecisions": [
+      "Existing renderer contract covers the selected change. No shared runtime change."
+    ],
+    "rulesApplied": [
+      "Selective work-local PR and release checks"
+    ],
+    "testPlan": [
+      "ODEN regression suite, scope/risk/impact and required CI, verify Pages HTML."
+    ],
+    "problem": "Native selection and the title transition interrupt game presentation.",
+    "currentContract": "ODEN has no editable fields; buttons and gestures handle game input.",
+    "whyExistingIsInsufficient": "Board-only context menu handler misses title and help.",
+    "design": "Promote accepted title fix and isolate selection suppression to the ODEN document.",
+    "alternativesRejected": [
+      "Cancel all touch or pointer events."
+    ],
+    "migration": "No data migration.",
+    "compatibility": "Preserve scrolling, pinch behavior, keyboard and touch input.",
+    "boundaryCases": [
+      "Help, title, active board, reduced motion."
+    ],
+    "promotionRisk": "Work-local HTML only."
+  }
+}
