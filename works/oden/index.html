@@ -305,7 +305,12 @@ html,body{background:#d6d2c8;}body{background-image:none;}
 /* ODEN has no editable fields. Keep native selection off its touch surfaces. */
 html,body,body *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </style>
-</head>
+<style>
+@keyframes result-title-in{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ #resultModal:not([hidden]) :is(#resultTitle,#resultCount,#restart span){animation:result-title-in 540ms ease-out both}
+}
+</style></head>
 <body>
 <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
 <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="2.6"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.5 2.5 0 0 1 4.8.7c0 1.8-2.6 1.8-2.6 4M12 17h.01"/></symbol><symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol><symbol id="i-muted" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM16 9l5 6m0-6-5 6"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
@@ -348,7 +353,7 @@ html,body,body *{-webkit-touch-callout:none;-webkit-user-select:none;user-select
 <div class="help-steps" aria-hidden="true"><span>ならべる</span><span class="help-step-arrow">→</span><span>しみる</span><span class="help-step-arrow">→</span><span>きえる</span></div></div>
 <section class="help-controls" aria-label="タッチ操作"><h3>操作</h3><ul class="control-list plain-marks"><li><span class="gesture-mark">↔</span><strong>左右ドラッグ</strong></li><li><span class="gesture-mark">⟲</span><strong>左右タップ</strong></li><li><span class="gesture-mark">↓</span><strong>下ドラッグ</strong></li><li><span class="gesture-mark">⇣</span><strong>下フリック</strong></li></ul><details class="keyboard-mini"><summary>キーボード</summary><p>← → 移動　↑ / Z 回転　↓ 高速落下　Space 一気に落とす　P 一時停止</p></details></section>
 </section></div>
-<div class="modal" id="resultModal" hidden role="dialog" aria-modal="true" aria-labelledby="resultTitle"><section class="modal-card result"><h2 id="resultTitle" lang="en">GAME OVER</h2><div class="result-count" id="resultCount" aria-label="消去した列数：0">0</div><button class="primary" id="restart">もう一度</button></section></div>
+<div class="modal" id="resultModal" hidden role="dialog" aria-modal="true" aria-labelledby="resultTitle"><section class="modal-card result"><h2 id="resultTitle" lang="en">GAME OVER</h2><div class="result-count" id="resultCount" aria-label="消去した列数：0">0</div><button class="primary" id="restart"><span>もう一度</span></button></section></div>
 <script>
 /* A compact path fallback keeps all food outlines available in older Canvas implementations. */
 if(typeof CanvasRenderingContext2D!=='undefined'&&!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=typeof r==='number'?r:Array.isArray(r)?r[0]:0;r=Math.max(0,Math.min(r||0,Math.abs(w)/2,Math.abs(h)/2));this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();return this;};}
@@ -1426,7 +1431,7 @@ $('titleLogo').addEventListener('animationend',event=>{
 });
 function finishSoak(){if(!soak.running)return;soak.running=false;titleOpen=false;hasStarted=true;const title=$('titleScreen'),app=$('app');title.hidden=true;title.classList.remove('soaking');title.style.removeProperty('visibility');title.style.opacity='';app.style.opacity='';syncTitle();$('soakVeil').hidden=true;realAt=performance.now();showIdleStatus();board.focus({preventScroll:true});}
 function tickSoak(now){if(!soak.running)return;const raw=Math.max(0,Math.min(1,(now-soak.started)/soak.duration));const title=$('titleScreen'),app=$('app');if(raw<soak.blankAt){const p=ease(raw/soak.blankAt);title.style.opacity=String(1-p);app.style.opacity='0';app.classList.remove('ready');}else if(raw<soak.revealAt){title.style.opacity='0';app.style.opacity='0';app.classList.remove('ready');}else{title.style.visibility='hidden';title.style.opacity='0';if(!app.classList.contains('ready'))app.classList.add('ready');const p=ease((raw-soak.revealAt)/(1-soak.revealAt));app.style.opacity=String(p);}if(raw>=1){finishSoak();return;}requestAnimationFrame(tickSoak);}
-function startGame(){if(soak.running||!titleOpen)return;startMusicFromGesture();window.trackOdenStart?.();if(reduced.matches){hasStarted=true;titleOpen=false;$('app').style.opacity='';syncTitle();realAt=performance.now();showIdleStatus();board.focus({preventScroll:true});return;}soak.running=true;soak.started=performance.now();$('titleScreen').classList.add('soaking');requestAnimationFrame(tickSoak);}
+function startGame(){if(soak.running||!titleOpen)return;startMusicFromGesture();window.trackOdenStart?.();if(reduced.matches){lastSteamRenderAt=-Infinity;hasStarted=true;titleOpen=false;$('app').style.opacity='';syncTitle();realAt=performance.now();showIdleStatus();board.focus({preventScroll:true});return;}soak.running=true;soak.started=performance.now();$('titleScreen').classList.add('soaking');requestAnimationFrame(tickSoak);}
 function copyPiece(p){return p?{...p,cells:p.cells.map(v=>({...v}))}:null}
 function canMove(){return !soak.running&&!paused&&!phase&&!model.over&&!!model.active&&$('helpModal').hidden&&$('titleScreen').hidden;}
 function beginInput(){if(!engaged){engaged=true;fallAcc=0;showIdleStatus();}}
@@ -1501,7 +1506,7 @@ function serve(){
  const flightTime=surge?(wave>1?410:460):610;
  phase={kind:'serve',at:t,duration:reduced.matches?300:liftTime+flightTime+Math.max(0,...fragments.map(f=>f.lag))+160,rows,fragments,committed:false,oldDish,retain,wave,power,surge,suctionTime,liftTime,flightTime};
  serveGlowAt=t;vaporBursts.push({at:t+liftTime*.30,power:surge?Math.min(7,power*1.45):power});if(vaporBursts.length>5)vaporBursts.shift();
- if(surge&&!reduced.matches){frontBursts.push({at:t+liftTime-65,power,meanRow:rows.reduce((a,y)=>a+y,0)/rows.length});if(frontBursts.length>5)frontBursts.shift();}
+ if(!reduced.matches){frontBursts.push({single:!surge,at:t+liftTime-65,power,meanRow:rows.reduce((a,y)=>a+y,0)/rows.length});if(frontBursts.length>5)frontBursts.shift();}
  setStatus('小皿へ移動します');sound.play('serve',rows.length,wave);updateUI();
 }
 function commitServe(){
@@ -1514,7 +1519,7 @@ function commitServe(){
  for(const row of model.grid)for(const c of row)if(c&&cookFrom.get(c.id)<1&&c.age>=OdenModel.defs[c.type].ready)freshReady.set(c.id,cookAt+360);
  flowBursts=(result.contacts||[]).map((c,i)=>({...c,at:cookAt+(i%4)*22}));
  for(const y of result.rows){
-  addRipple(BW*.5,(y+.5)*C,Math.min(3,.65+power*.45));
+
   if(reduced.matches)continue;
   for(let i=0;i<Math.min(28,8+Math.floor(power*4));i++){
    const r=(i*.6180339)%1;
@@ -1537,7 +1542,7 @@ function setPause(value){
  updateUI();
 }
 function showOverflow(piece){
- phase={kind:'overflow',at:t,piece,duration:1100,enter:piece===model.blockedSpawn};
+ phase={kind:'overflow',at:t,piece,duration:reduced.matches?1100:1540,side:Math.random()<.5?-1:1,enter:piece===model.blockedSpawn};
  gesture=null;motion=null;fallAcc=0;
  render();
 }
@@ -1729,9 +1734,10 @@ function drawDish(){
  }else paintDishItems(dc,w,h,lastDish);
  const hasFood=lastDish.length||phase&&phase.kind==='serve'&&phase.committed;if(hasFood&&!reduced.matches)sceneArt.steam(dc,w*.5,h*.36,.60,t,.65);
 }
+let previousSteamBounds=null;
 function drawPotSteam(){
- const c=steamCtx,dpr=layout.steamDpr||layout.dpr,pr=layout.pot,shelf=layout.shelf;
- c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,innerWidth,innerHeight);
+ const c=steamCtx,dpr=layout.steamDpr||layout.dpr,pr=$('pot').getBoundingClientRect(),shelf=layout.shelf;
+ c.setTransform(dpr,0,0,dpr,0,0);
  if(!pr||!shelf)return;
  const elapsed=Math.max(0,t-vaporLastAt);vaporLastAt=t;
  vaporBursts=vaporBursts.filter(b=>t-b.at<4200);
@@ -1743,7 +1749,20 @@ function drawPotSteam(){
  const heat=reduced.matches?0:vaporHeat,clock=reduced.matches?1900:t;
  const top=shelf.bottom+7,space=Math.max(18,pr.top-top),leftRoom=pr.left,rightRoom=innerWidth-pr.right;
  const breath=.94+.06*Math.sin(clock/1900)+(rhythm.playing?rhythm.pulse*rhythm.intensity*.12:0);
- c.save();c.beginPath();c.rect(0,top,innerWidth,innerHeight-top);c.clip();
+ // Keep the rounded rim visible. Side plumes start above 83% of pot height.
+ const bottom=Math.min(innerHeight,Math.ceil(pr.top+pr.height*.83+20));
+ const rim=12,lip=Math.min(bottom,Math.max(top,pr.top+rim));
+ const left=Math.max(0,Math.floor(pr.left-130)),right=Math.min(innerWidth,Math.ceil(pr.right+130));
+ const old=previousSteamBounds;
+ if(old&&(old.x!==left||old.y!==top||old.right!==right||old.bottom!==bottom||old.lip!==lip)){
+  c.clearRect(old.x,old.y,old.right-old.x,old.bottom-old.y);
+ }
+ previousSteamBounds={x:left,y:top,right,bottom,lip};
+ c.save();c.beginPath();
+ c.rect(left,top,right-left,lip-top);
+ c.rect(left,lip,pr.left+rim-left,bottom-lip);
+ c.rect(pr.right-rim,lip,right-pr.right+rim,bottom-lip);
+ c.clip();c.clearRect(left,top,right-left,bottom-top);
  // Rear lip: a warmer, denser root unfolds into transparent air above the pot.
  const rear=[.085,.285,.49,.715,.93],widths=[.86,1.12,.94,1.06,.82],heights=[.81,1.06,.91,1.0,.86];
  for(let i=0;i<rear.length;i++){
@@ -1765,30 +1784,33 @@ function drawPotSteam(){
    OdenVapor.plume(c,x,y,width,h,clock,waft*(.61+heat*.38),.113+i*.279+side*.351,sign*(.105+.028*Math.sin(clock/3200+i)),side===1);
   }
  }
- c.restore();
  // Fade gently before the shelf; no vapour over the dish, next food or controls.
- c.save();c.globalCompositeOperation='destination-in';
+ c.globalCompositeOperation='destination-in';
  const edge=c.createLinearGradient(0,top,0,top+Math.min(18,space*.5));
  edge.addColorStop(0,'rgba(255,255,255,0)');edge.addColorStop(1,'rgba(255,255,255,1)');
  c.fillStyle=edge;c.fillRect(0,top,innerWidth,innerHeight-top);c.restore();
 }
+let frontSteamPainted=false;
 function drawFrontVapor(){
  const c=frontCtx,dpr=layout.dpr,br=layout.board;
- c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,innerWidth,innerHeight);
- if(reduced.matches||!br||!frontBursts.length)return;
- frontBursts=frontBursts.filter(b=>t-b.at<1450);
+ if(!br)return;
+ c.setTransform(dpr,0,0,dpr,0,0);
+ if(frontSteamPainted){c.clearRect(br.left-1,br.top-1,br.width+2,br.height+2);frontSteamPainted=false;}
+ if(reduced.matches||!frontBursts.length)return;
+ frontBursts=frontBursts.filter(b=>t-b.at<(b.single?900:1450));
  if(!frontBursts.length)return;
  c.save();c.beginPath();c.rect(br.left,br.top,br.width,br.height);c.clip();
  for(const b of frontBursts){
   const elapsed=t-b.at;if(elapsed<0)continue;
-  const onset=ease(elapsed/185),release=Math.exp(-Math.max(0,elapsed-110)/570);
+  frontSteamPainted=true;
+  const onset=ease(elapsed/185),release=Math.exp(-Math.max(0,elapsed-110)/(b.single?240:570));
   const swell=onset*release,rootY=br.top+(b.meanRow+.35)*br.height/H;
   const strength=Math.min(1.35,.50+b.power*.14)*swell;
-  for(let i=0;i<4;i++){
-   const x=br.left+br.width*(.23+i*.18)+Math.sin(t/1100+i*1.8)*br.width*.014;
+  for(let i=b.single?1:0;i<(b.single?2:4);i++){
+   const progress=clamp(elapsed/1050),x=br.left+br.width*([.20,.46,.62,.81][i]+Math.sin(progress*3.1+i*1.8)*.026*progress);
    const width=br.width*(.31+(i%2)*.055)*(1+.10*swell);
    const height=Math.min(br.height*.34,120+b.power*12);
-   OdenVapor.plume(c,x,rootY,width,height,t,Math.min(.64,.50*strength),i*.241,.025*Math.sin(t/900+i),i%2===0);
+   OdenVapor.plume(c,x,rootY-progress*br.height*.09,width*(.82+.28*progress),height*(.62+.35*progress),t+elapsed*.85,Math.min(.64,(b.single?.45:.56)*strength),i*.241,.025*Math.sin(t/900+i),i%2===0);
   }
  }
  c.restore();
@@ -1799,7 +1821,20 @@ function drawFlights(){
   const p=phase.piece, unit=br.width/W;
   const arrival=phase.enter&&!reduced.matches?out((t-phase.at)/230):1;
   const y=p.y-(1-arrival)*.85;
-  art.draw(fx,p.type,p.rot,0,br.left+p.x*unit,br.top+y*unit,unit);
+  const elapsed=t-phase.at;
+  const jump=reduced.matches?0:clamp((elapsed-530)/970);
+  const shrink=reduced.matches?0:ease(clamp((elapsed-360)/170));
+  const d=art.dims(p.type,p.rot),cx=br.left+(p.x+d.w/2)*unit;
+  const cy=br.top+(y+d.h/2)*unit;
+  const edge=phase.side<0?br.left:br.right;
+  fx.save();
+  fx.translate(cx+(edge-cx+phase.side*unit*.45)*Math.sin(jump*Math.PI*.5),
+   cy+innerHeight*1.6*jump*jump-unit*5*jump);
+  fx.rotate(phase.side*jump*.55);
+  const spring=Math.sin(Math.min(1,jump*3)*Math.PI);
+  fx.scale(1-.19*shrink-.04*spring,1-.26*shrink+.14*spring);
+  art.draw(fx,p.type,p.rot,0,-d.w*unit/2,-d.h*unit/2,unit);
+  fx.restore();
  }
  if(phase&&phase.kind==='serve'&&!reduced.matches){
   for(const f of phase.fragments){const p=flightProgress(f);if(p>=1||(!phase.committed&&p<=0))continue;const e=phase.surge?suctionEase(p):ease(p),fromX=br.left+(f.x+f.w/2)*br.width/W,fromY=br.top+(f.y+f.h/2-.10)*br.height/H,toX=dr.left+f.tx*dr.width,toY=dr.top+f.ty*dr.height,x=lerp(fromX,toX,e)+Math.sin(p*Math.PI)*(5+phase.power*1.5),y=lerp(fromY,toY,e)-Math.sin(p*Math.PI)*Math.min(90,innerHeight*(.075+phase.power*.012)),startUnit=br.width/W,endUnit=f.size*dr.width,unit=lerp(startUnit,endUnit,e)*(1+(.025+phase.power*.009)*Math.sin(p*Math.PI));

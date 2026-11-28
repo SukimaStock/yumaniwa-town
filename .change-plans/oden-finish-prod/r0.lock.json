@@ -1,0 +1,91 @@
+{
+  "schema": "yumaniwa-change-plan-lock/0.2",
+  "planDigest": "62e59b101b81a3a34dc7700fbe22931ebda293eae51f0b2ede9a5e43e1fd349f",
+  "plan": {
+    "schema": "yumaniwa-change-plan/0.2",
+    "changeId": "oden-finish-prod",
+    "revision": 0,
+    "status": "READY",
+    "repository": "SukimaStock/yumaniwa-town",
+    "change": "Ship approved overflow hop, result text fade and natural serving steam.",
+    "planLevel": "full",
+    "classes": [
+      "WORK"
+    ],
+    "authority": [
+      "Standard",
+      "Owner Decision",
+      "HQ Review"
+    ],
+    "environment": "staging-production",
+    "baseSha": "91b4dc2a851b26b48e0c9b28e897612a2954b060",
+    "canonicalSources": [
+      "works/oden/index.html",
+      "data/work-lifecycle.json",
+      "CHANGE-PLAN.md",
+      "CHANGE-OPERATIONS.md",
+      "tools/change-risk-policy.cjs"
+    ],
+    "allowedPaths": [
+      ".change-plans/oden-finish-prod/r0.lock.json",
+      "works/oden/index.html"
+    ],
+    "conditionalPaths": [],
+    "forbiddenPaths": [
+      "tools/**",
+      ".github/**",
+      "engine/**",
+      "data/**",
+      "works/oden/assets/**",
+      "works/oden/style.css"
+    ],
+    "expectedChanges": [
+      "Port approved steam, overflow hop and fade using existing game rendering."
+    ],
+    "staticChecks": [
+      "node-syntax"
+    ],
+    "manualChecks": [
+      "Exercise both hop directions, all three fading labels, reduced motion and serving."
+    ],
+    "impactChecks": [
+      "work.runtime",
+      "work.regression",
+      "risk.high-risk-review"
+    ],
+    "impactExclusions": [],
+    "rollback": "Revert this PR only.",
+    "outOfScope": [
+      "Game logic, input, sound and other works"
+    ],
+    "promotion": "Selective production publication after staging verification.",
+    "unverified": [
+      "Physical-device temperature and final Safari appearance."
+    ],
+    "ownerDecisions": [
+      "Author explicitly requests production release of accepted effects."
+    ],
+    "hqDecisions": [
+      "Existing renderer contract covers the selected change. No shared runtime change."
+    ],
+    "rulesApplied": [
+      "Selective work-local PR and release checks"
+    ],
+    "testPlan": [
+      "ODEN regression suite, scope/risk/impact and required CI, verify Pages HTML."
+    ],
+    "problem": "Approved ODEN effects are pending production deployment.",
+    "currentContract": "ODEN has no editable fields; buttons and gestures handle game input.",
+    "whyExistingIsInsufficient": "Existing game over is static.",
+    "design": "Select only Staging steam changes and accepted local overflow/fade prototype.",
+    "alternativesRejected": [
+      "Cancel all touch or pointer events."
+    ],
+    "migration": "No data migration.",
+    "compatibility": "Preserve scrolling, pinch behavior, keyboard and touch input.",
+    "boundaryCases": [
+      "Blocked spawn; reduced motion; single and multiple clears."
+    ],
+    "promotionRisk": "Work-local HTML only."
+  }
+}
