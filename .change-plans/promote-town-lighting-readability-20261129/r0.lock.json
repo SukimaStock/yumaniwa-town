@@ -1,0 +1,112 @@
+{
+  "schema": "yumaniwa-change-plan-lock/0.2",
+  "planDigest": "988fb9e56485e68c10554e4e67beb247affa0b2b6da166e1238b053848cdcb8f",
+  "plan": {
+    "schema": "yumaniwa-change-plan/0.2",
+    "changeId": "promote-town-lighting-readability-20261129",
+    "revision": 0,
+    "previousPlanDigest": null,
+    "revisionReason": null,
+    "status": "READY",
+    "repository": "SukimaStock/yumaniwa-town",
+    "change": "Promote author-approved evening and night town lighting and oden-cart reflected light",
+    "planLevel": "full",
+    "classes": [
+      "SYSTEM"
+    ],
+    "authority": [
+      "Standard",
+      "HQ Review",
+      "Owner Decision"
+    ],
+    "environment": "staging-production",
+    "baseSha": "b591ffcccd576c61bc3a228795f5c8ea23ac14b8",
+    "canonicalSources": [
+      "Production AGENTS.md, OPERATIONS.md, RELEASE-WORKFLOW.md",
+      "Staging accepted main 47da019a8e7a35d0d5878db5eda9eaec99ff9420 and merged PRs #1018 #1019 #1020; successful Pages deployment",
+      "engine/town-lighting.js",
+      "data/town-lighting-materials.js",
+      "tests/test-town-lighting.cjs",
+      "index.html"
+    ],
+    "allowedPaths": [
+      ".change-plans/promote-town-lighting-readability-20261129/r0.lock.json",
+      "engine/town-lighting.js",
+      "data/town-lighting-materials.js",
+      "tests/test-town-lighting.cjs",
+      "index.html"
+    ],
+    "conditionalPaths": [],
+    "forbiddenPaths": [
+      "main.js",
+      "engine/sukimastock-lighting.v0.1.0.js",
+      "data/alley-oden-cart.js",
+      "data/works.js",
+      "assets/**",
+      "works/**",
+      "style.css",
+      "layout-fix.css",
+      "developer-access.js",
+      ".github/**",
+      "tools/**"
+    ],
+    "expectedChanges": [
+      "Promote exact accepted lighting adapter and material blobs; preserve ground, lights, time schedule, shared renderer and cart placement",
+      "Preserve production-specific tests and add accepted lighting regressions; change only two script cache revisions in production index"
+    ],
+    "ownerDecisions": [
+      "2026-11-29 author confirms improved readability in Staging and explicitly requests Production promotion of the current lighting changes"
+    ],
+    "hqDecisions": [
+      "Baseline adapter, shared renderer, materials and cart already match pre-change Staging; use exact accepted lighting blobs and preserve production-specific HTML and test differences"
+    ],
+    "rulesApplied": [
+      "Create a fresh production Plan Lock before implementation; use a separate production branch and PR; pass Production Safety Checks before merge; verify production Pages deployment and content."
+    ],
+    "staticChecks": [
+      "node-syntax"
+    ],
+    "manualChecks": [
+      "Author reports improved readability on deployed Staging and approves release",
+      "Post-deploy HTTP content parity; physical Production iPhone visual check unverified"
+    ],
+    "impactChecks": [
+      "surface.shared",
+      "runtime.shared",
+      "runtime.regression",
+      "runtime.mobile-desktop",
+      "runtime.rollback",
+      "risk.high-risk-review"
+    ],
+    "impactExclusions": [],
+    "rollback": "Revert this isolated production PR through normal Production Safety Checks and Pages deployment. No stored data migration.",
+    "outOfScope": [
+      "All other Staging changes, new work promotion, production SEO, developer UI, cart movement/collision, shared renderer"
+    ],
+    "promotion": "Author explicitly approved production release of Staging #1018 #1019 #1020 on 2026-11-29; accepted SHA 47da019a8e7a35d0d5878db5eda9eaec99ff9420",
+    "unverified": [
+      "Physical Production iPhone visual acceptance and full native Node lighting suite if unavailable"
+    ],
+    "problem": "Night and evening non-emitting artwork is too dim in Production; cart cloth and pan miss reflected lantern light",
+    "currentContract": "Production shares the pre-change lighting adapter and material definitions with Staging; production-specific HTML and developer gate are preserved",
+    "whyExistingIsInsufficient": "Current material and ambient reductions obscure objects",
+    "design": "Select only approved Staging adapter, material, and test changes. Preserve production test exceptions and all unrelated files. Refresh only lighting cache revs.",
+    "alternativesRejected": [
+      "Full Staging sync",
+      "Increasing ground or lamp brightness",
+      "Changing common renderer or cart layout"
+    ],
+    "migration": "None.",
+    "compatibility": "No saved data, map, movement, actor, UI, interaction, or work content changes. lighting=off and explicit period query values remain available.",
+    "boundaryCases": [
+      "All five outdoor scenes, night/ev transitions and interior/off",
+      "Unchanged ground, emission, alpha and reflections",
+      "No staging draft runtime or noindex in Production"
+    ],
+    "testPlan": [
+      "Compare accepted Staging blobs and production-specific diff",
+      "Run relevant lighting regression in isolated JS evaluation; report any unavailable tests",
+      "Production Safety Checks and merge, Pages deployment and live content check"
+    ]
+  }
+}
