@@ -168,10 +168,11 @@ function drawYatai(ctx, {moving=false, phase=0, steamPhase=0, reduced=false}={})
 
 const scene=window.TOWN_SCENE_MAPS.tomogushi_alley_map;
 const id='alley_oden_cart', triggerId='alley_oden_work', home=16;
-scene.props.push({id,objectId:id,x:home,y:9.75,w:4,h:3.375,footY:12.94,enabled:true,
+scene.props.push({id,objectId:id,x:home,y:11.5,w:4,h:3.375,footY:14.69,enabled:true,
+  collision:{enabled:true,x:.12,y:.68,w:.76,h:.26},
   interaction:{enabled:true,triggerId,x:.08,y:.05,w:.84,h:.89},tap:{enabled:true,x:.06,y:.04,w:.88,h:.92}});
 scene.triggers.push({id:triggerId,type:'work',workId:'oden',label:'おでん屋台',actionLabel:'遊ぶ',
-  text:'鍋から湯気が立っている。',area:{x:home,y:11,w:4,h:2},tapPadding:0});
+  text:'鍋から湯気が立っている。',area:{x:home,y:13,w:4,h:2},tapPadding:0});
 const canvas=document.createElement('canvas');
 canvas.width=YATAI_WIDTH;
 canvas.height=YATAI_HEIGHT;
@@ -187,19 +188,38 @@ function sprite(moving,index,reduced){
 const object={id,category:'furniture',type:'cart',src:sprite(false,0,false)};
 window.YUMANIWA_WORLD_OBJECTS.objects[id]=object;
 const preference=matchMedia('(prefers-reduced-motion: reduce)');
-let elapsed=0,previous=0;
+let elapsed=0,previous=0,activePart=null,holdUntil=0;
+const areaTitle=document.getElementById('area-title');
 const offsets=window.YUMANIWA_TOWN_PROP_RENDER_OFFSETS ||= {};
 offsets[id]=function(active){
   if(window.isEditMode || window.debugMode) return 0;
   const now=performance.now();
   const delta=now-previous;
   previous=now;
+  if(activePart!==active){
+    activePart=active;
+    holdUntil=now+3200;
+  }
+  if(areaTitle?.classList.contains('visible')) holdUntil=now+850;
+  if(now<holdUntil) return 0;
+  const before=elapsed;
   if(delta<500 && !document.hidden && !preference.matches) elapsed+=delta;
   const leg=Math.floor(elapsed/95000);
   const progress=Math.max(0,(elapsed%95000-90000)/5000);
   const moving=progress>0 && !preference.matches;
   const distance=Math.round(32*(leg%2 ? 1-progress : progress))/16;
-  active.x=home-distance;
+  const nextX=home-distance;
+  if(active.x!==nextX){
+    const nextPart=Object.assign({},active,{x:nextX});
+    const tiles=getTilesCoveredByPixelRect(getTownPartCollisionRectPixels(nextPart));
+    const feet=getPlayerHitbox(player.x,player.y);
+    if(tiles.some(tile=>isColliding(feet,{x:tile.x*TILE_SIZE,y:tile.y*TILE_SIZE,w:TILE_SIZE,h:TILE_SIZE}))){
+      elapsed=before;
+      return 0;
+    }
+    active.x=nextX;
+    rebuildCollisionGridFromBase();
+  }
   const trigger=window.activeTownSceneDef.triggers.find(item=>item.id===triggerId);
   if(trigger) trigger.area.x=active.x;
   const index=preference.matches?0:moving?Math.floor(distance*16)%8:Math.floor(elapsed/200)%12;
