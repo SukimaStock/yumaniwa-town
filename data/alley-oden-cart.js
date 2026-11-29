@@ -167,11 +167,11 @@ function drawYatai(ctx, {moving=false, phase=0, steamPhase=0, reduced=false}={})
 }
 
 const scene=window.TOWN_SCENE_MAPS.tomogushi_alley_map;
-const id='alley_oden_cart', triggerId='alley_oden_work', home=17;
-scene.props.push({id,objectId:id,x:home,y:8.7,w:3.2,h:2.7,footY:11.25,enabled:true,
+const id='alley_oden_cart', triggerId='alley_oden_work', home=16;
+scene.props.push({id,objectId:id,x:home,y:9.75,w:4,h:3.375,footY:12.94,enabled:true,
   interaction:{enabled:true,triggerId,x:.08,y:.05,w:.84,h:.89},tap:{enabled:true,x:.06,y:.04,w:.88,h:.92}});
 scene.triggers.push({id:triggerId,type:'work',workId:'oden',label:'おでん屋台',actionLabel:'遊ぶ',
-  text:'鍋から湯気が立っている。',area:{x:home,y:10,w:3,h:2},tapPadding:0});
+  text:'鍋から湯気が立っている。',area:{x:home,y:11,w:4,h:2},tapPadding:0});
 const canvas=document.createElement('canvas');
 canvas.width=YATAI_WIDTH;
 canvas.height=YATAI_HEIGHT;
@@ -203,7 +203,10 @@ offsets[id]=function(active){
   const trigger=window.activeTownSceneDef.triggers.find(item=>item.id===triggerId);
   if(trigger) trigger.area.x=active.x;
   const index=preference.matches?0:moving?Math.floor(distance*16)%8:Math.floor(elapsed/200)%12;
-  object.src=sprite(moving,index,preference.matches);
+  const next=sprite(moving,index,preference.matches);
+  if(next!==object.src && window.YUMANIWA_STATION_PLAZA_PROPS.preloadPropImage(next,{retryOnError:true})?.loaded){
+    object.src=next;
+  }
   return 0;
 };
 })();
