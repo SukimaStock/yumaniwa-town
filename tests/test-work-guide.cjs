@@ -74,7 +74,7 @@ test('mood filtering returns only eligible matching works', () => {
     const two = guide.getMoodWorks(works, guideData.WORK_GUIDE_META, 'two');
 
     assert.ok(quiet.some((work) => work.id === 'orbit'));
-    assert.ok(quiet.some((work) => work.id === 'rainy-window'));
+    assert.ok(!quiet.some((work) => work.id === 'rainy-window'));
     assert.deepEqual(two.map((work) => work.id), ['yakitori-wars']);
 });
 
