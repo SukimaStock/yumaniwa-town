@@ -1,0 +1,101 @@
+{
+  "schema": "yumaniwa-change-plan-lock/0.2",
+  "planDigest": "8babe6a44d032e762d9af87d4b6c580ff842083c52a7854636ebfabf71b4f4e7",
+  "plan": {
+    "schema": "yumaniwa-change-plan/0.2",
+    "changeId": "promote-oden-record-sharing",
+    "revision": 2,
+    "status": "READY",
+    "repository": "SukimaStock/yumaniwa-town",
+    "change": "Publish the verified ODEN personal best and share update.",
+    "planLevel": "full",
+    "classes": [
+      "SYSTEM",
+      "WORK",
+      "CONTENT"
+    ],
+    "authority": [
+      "Standard",
+      "Owner Decision",
+      "HQ Review"
+    ],
+    "environment": "staging-production",
+    "baseSha": "883d24c8eb89b2aac5a5bfef08120eabc7290fbf",
+    "canonicalSources": [
+      "Staging 7158425b12e25badd2bb62690e025a01074dd3e6",
+      "Staging PRs #1060–#1063",
+      "Production ODEN HTML and analytics.js at base"
+    ],
+    "allowedPaths": [
+      ".change-plans/promote-oden-record-sharing/r0.lock.json",
+      "works/oden/index.html",
+      "works/oden/analytics.js",
+      ".change-plans/promote-oden-record-sharing/r1.lock.json",
+      "w/oden/index.html",
+      "en/w/oden/index.html",
+      ".change-plans/promote-oden-record-sharing/r2.lock.json"
+    ],
+    "conditionalPaths": [],
+    "forbiddenPaths": [
+      "tools/**",
+      ".github/**",
+      "engine/**",
+      "data/**",
+      "works/oden/assets/**",
+      "works/oden/style.css"
+    ],
+    "expectedChanges": [
+      "Apply only the tested ODEN diff from Staging. Preserve existing Production analytics bootstrap and reduced-motion start.",
+      "Prevent Production ODEN analytics bootstrap in the test harness while retaining regular live behavior.",
+      "Regenerate only the two ODEN Search/Share pages carrying the same inline analytics guard."
+    ],
+    "staticChecks": [
+      "node-syntax"
+    ],
+    "manualChecks": [
+      "Production direct and embedded analytics routing, record persistence, share text, image and fallback controls."
+    ],
+    "impactChecks": [
+      "work.runtime",
+      "work.regression",
+      "risk.high-risk-review",
+      "runtime.regression"
+    ],
+    "impactExclusions": [],
+    "rollback": "Revert this Production PR and verify deployment of the restored ODEN files.",
+    "outOfScope": [
+      "Gameplay, title, BGM, shared runtime, Production deployment"
+    ],
+    "promotion": "Selective authorized ODEN code update to Production.",
+    "unverified": [
+      "Physical iPhone share and actual Plausible dashboard ingestion."
+    ],
+    "ownerDecisions": [
+      "User 2026-12-06 approved the Staging result and requested Production: 「OK！本番にも反映してください」."
+    ],
+    "hqDecisions": [
+      "Exact generation comparison shows only the existing ODEN analytics test guard is added to each locale page. No shared contract, public metadata or unrelated page changes. Production analytics browser probes cover direct, embedded, and test execution."
+    ],
+    "rulesApplied": [
+      "Promote only the specified changes for the already-released ODEN. Preserve existing Production metadata and runtime contracts."
+    ],
+    "testPlan": [
+      "Verify ordinary and test analytics using intercepted Plausible and parent event calls. Verify rotation, records, PNG and all share flows. Require Production Safety Checks and exact live bytes."
+    ],
+    "previousPlanDigest": "dfd5a8101395962e0a8083909d36229d37a0f884b259b6dd057d75338ad93131",
+    "revisionReason": "The risk gate applies its Full unknown-code profile to the generated locale HTML paths.",
+    "problem": "ODEN score sharing was validated on Staging and awaits its authorized production deployment.",
+    "currentContract": "Production reuses ODEN analytics in the runtime and its generated search pages.",
+    "whyExistingIsInsufficient": "Production does not yet include the approved ODEN changes. Its pre-existing analytics loader would bootstrap in synthetic test sessions.",
+    "design": "Apply the tested game diff and a test guard to existing analytics. Regenerate the two outputs.",
+    "alternativesRejected": [
+      "Copying the entire Staging game over Production would lose existing Production fixes."
+    ],
+    "migration": "No migration. Best values are stored separately per environment and mode.",
+    "compatibility": "Existing ODEN links, search metadata, game starts and current Plausible integration are retained.",
+    "boundaryCases": [
+      "Test flags suppress metrics. Asset-save fallbacks keep working after native share rejection."
+    ],
+    "promotionRisk": "Production-only analytics and localized HTML may diverge; check the exact outputs and browser event routing, verify the live deployed bytes."
+  }
+}
