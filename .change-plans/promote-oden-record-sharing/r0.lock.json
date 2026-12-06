@@ -1,0 +1,74 @@
+{
+  "schema": "yumaniwa-change-plan-lock/0.2",
+  "planDigest": "3ca0f27007e8149c2b6583a1e3a2129967eec78f9b06f4d79ff15925bacc516d",
+  "plan": {
+    "schema": "yumaniwa-change-plan/0.2",
+    "changeId": "promote-oden-record-sharing",
+    "revision": 0,
+    "status": "READY",
+    "repository": "SukimaStock/yumaniwa-town",
+    "change": "Publish the verified ODEN personal best and share update.",
+    "planLevel": "standard",
+    "classes": [
+      "WORK"
+    ],
+    "authority": [
+      "Standard",
+      "Owner Decision"
+    ],
+    "environment": "staging-production",
+    "baseSha": "883d24c8eb89b2aac5a5bfef08120eabc7290fbf",
+    "canonicalSources": [
+      "Staging 7158425b12e25badd2bb62690e025a01074dd3e6",
+      "Staging PRs #1060–#1063",
+      "Production ODEN HTML and analytics.js at base"
+    ],
+    "allowedPaths": [
+      ".change-plans/promote-oden-record-sharing/r0.lock.json",
+      "works/oden/index.html",
+      "works/oden/analytics.js"
+    ],
+    "conditionalPaths": [],
+    "forbiddenPaths": [
+      "tools/**",
+      ".github/**",
+      "engine/**",
+      "data/**",
+      "works/oden/assets/**",
+      "works/oden/style.css"
+    ],
+    "expectedChanges": [
+      "Apply only the tested ODEN diff from Staging. Preserve existing Production analytics bootstrap and reduced-motion start.",
+      "Prevent Production ODEN analytics bootstrap in the test harness while retaining regular live behavior."
+    ],
+    "staticChecks": [
+      "node-syntax"
+    ],
+    "manualChecks": [
+      "Production direct and embedded analytics routing, record persistence, share text, image and fallback controls."
+    ],
+    "impactChecks": [
+      "work.runtime",
+      "work.regression"
+    ],
+    "impactExclusions": [],
+    "rollback": "Revert this Production PR and verify deployment of the restored ODEN files.",
+    "outOfScope": [
+      "Gameplay, title, BGM, shared runtime, Production deployment"
+    ],
+    "promotion": "Selective authorized ODEN code update to Production.",
+    "unverified": [
+      "Physical iPhone share and actual Plausible dashboard ingestion."
+    ],
+    "ownerDecisions": [
+      "User 2026-12-06 approved the Staging result and requested Production: 「OK！本番にも反映してください」."
+    ],
+    "hqDecisions": [],
+    "rulesApplied": [
+      "Promote only the specified changes for the already-released ODEN. Preserve existing Production metadata and runtime contracts."
+    ],
+    "testPlan": [
+      "Verify ordinary and test analytics using intercepted Plausible and parent event calls. Verify rotation, records, PNG and all share flows. Require Production Safety Checks and exact live bytes."
+    ]
+  }
+}
