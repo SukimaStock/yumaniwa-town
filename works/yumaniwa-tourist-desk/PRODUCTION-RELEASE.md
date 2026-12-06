@@ -34,3 +34,13 @@ data/standalone-pages.jsonは今回承認された独立ページ1件だけを�
 ユーザーがProduction PRを承認した後に、headが検証済みSHAから変わっていないこととActions成功を確認してマージする。その後同merge SHAのPages成功、正式URLのHTML/依存/リンク/SEO/地図/sitemapを照合する。今回のPRではマージしない。
 
 復旧：このPRのmergeを通常のrevertで戻す。既存の作品や町のコードを上書きして戻さない。Stagingの0.5は保持する。
+
+## v36 — 2026-12-06 既存公開ページの更新
+
+- Production base: `e9051c729814a9a23a64a63b73df2d2a232c583d`
+- Staging確認SHA: `482ec98c976a50686bc1c74f8ceb22201ec84e0d`（PR #1056、Plan Lock済み。trusted checks 3件およびmerge後Release Validator Tests・Pages成功）。
+- 作者承認: 完成版の既存観光協会ページへの置き換え、Staging確認後「はいバッチリ！本番反映してください」。
+- 公開URL・sitemap・公開作品集合は変更しない。既存6地区と11作品紹介への接続のみ。Productionで原画・配置編集を無効化し、Stagingの ?dev=1 は維持する。旧3D依存は復旧用の履歴として残し、現行HTMLから読み込まない。
+- Staging HTML blob `28549ef81806207590a9e326c1931c0c086377ea` を基準に、robots/index,follow・既存自己canonical・authorMode=false のみ環境差分。Production候補HTML SHA256 `073f859aac95e65ebc5a4cd33d789ff60b3e660afac2aed3fa2f5a64df59c665`。作者確定の9作品・3ポスターおよび家具配置のpayload一致、inline JS構文検査成功。Chromiumのローカル模擬390×844・844×390で通常表示・6地区リンク・ポスター・パンフレット紹介・dev=1で編集が出ないことを確認。実配信の操作・物理端末・Plausible受信は未確認。
+- 旧3D専用のHTML期待値をv36のリンク・SEO・依存と原画検査に更新し、既存3Dの4回帰、analyticsの旧回帰および追加回帰、既存sitemap generatorとProduction Safety Checksは維持。
+- 他作品、町runtime、共有データ、検索紹介ページ、sitemap、workflowは変更しない。復旧は今回のPRのrevert。配信確認後に作者へ引渡し。SNS投稿・外部設定操作は対象外。
