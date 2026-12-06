@@ -5,9 +5,9 @@
       "id": "yumaniwa-tourist-desk",
       "path": "works/yumaniwa-tourist-desk",
       "status": "candidate",
-      "sourceSha": "0f1e49312a06fcbbdb5a278cdd9dcefc11e55ba1",
-      "candidateDecision": "Owner 2026-10-13 accepts completed Staging 0.5 as the Production PR candidate.",
-      "productionInstruction": "User 2026-10-13 Production正式公開 instruction: prepare Production PR of 0.5; merge/deploy held for later explicit approval."
+      "sourceSha": "482ec98c976a50686bc1c74f8ceb22201ec84e0d",
+      "candidateDecision": "Owner 2026-12-06: 「はい、これで完成しました！ 実際の湯間庭町に接続しましょう。既存の観光協会ページを置き換える形で問題ありません。」 Accepted v36; staging PR #1056, merged 482ec98c976a50686bc1c74f8ceb22201ec84e0d.",
+      "productionInstruction": "Owner 2026-12-06, after confirming Staging: 「はいバッチリ！本番反映してください」. Replace the existing public standalone page only."
     }
   ]
 }
