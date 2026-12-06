@@ -7,6 +7,12 @@
 var TOWN_UPDATES = [
     // [UPDATES:ADD_NEWEST_HERE]
     {
+        date: "2026-12-06",
+        title: "観光協会をリニューアル",
+        body: "町のジオラマや作品のミニチュアを展示しています。部屋の小物にも触れて遊べます。",
+        tags: ["station-plaza", "open"]
+    },
+    {
             date: "2026-11-27",
             title: "灯串横丁に『ODEN』を設置",
             body: "おでんの具を鍋に並べる落ちものパズル。横一列、出汁がしみたら出来上がり。",
