@@ -1,0 +1,72 @@
+{
+  "schema": "yumaniwa-change-plan-lock/0.2",
+  "planDigest": "53cbffacaaa7fd7181808a08b3c97b91b1a3ba1bb5c6be3c02b4a06f63f06102",
+  "plan": {
+    "schema": "yumaniwa-change-plan/0.2",
+    "changeId": "promote-oden-play-paste",
+    "revision": 0,
+    "status": "READY",
+    "repository": "SukimaStock/yumaniwa-town",
+    "change": "Publish the verified ODEN play-surface paste fix.",
+    "planLevel": "standard",
+    "classes": [
+      "WORK"
+    ],
+    "authority": [
+      "Standard",
+      "Owner Decision"
+    ],
+    "environment": "staging-production",
+    "baseSha": "1461930bd3d43f6a4f69e5154aff50525e0ddf3f",
+    "canonicalSources": [
+      "Staging e8ab87a792dada6651829bb854042e5b1c48572f and PR #1064",
+      "Current Production ODEN game HTML"
+    ],
+    "allowedPaths": [
+      ".change-plans/promote-oden-play-paste/r0.lock.json",
+      "works/oden/index.html"
+    ],
+    "conditionalPaths": [],
+    "forbiddenPaths": [
+      "tools/**",
+      ".github/**",
+      "engine/**",
+      "data/**",
+      "works/oden/assets/**",
+      "works/oden/style.css"
+    ],
+    "expectedChanges": [
+      "Cancel native touch defaults on the play surface outside buttons. Cancel paste at the game document.",
+      "Preserve pointer controls, pause/help and the selectable read-only sharing text."
+    ],
+    "staticChecks": [
+      "node-syntax"
+    ],
+    "manualChecks": [
+      "Check cancelled touch/paste events, tap rotation, swipe controls and sharing fallback."
+    ],
+    "impactChecks": [
+      "work.runtime",
+      "work.regression"
+    ],
+    "impactExclusions": [],
+    "rollback": "Revert this Production PR and verify ODEN Pages.",
+    "outOfScope": [
+      "Gameplay, title, BGM, shared runtime, Production deployment"
+    ],
+    "promotion": "Authorized selective ODEN update to Production.",
+    "unverified": [
+      "Exact menu suppression in the iOS X in-app browser."
+    ],
+    "ownerDecisions": [
+      "User requested production publication of the Staging patch: 「本番反映お願いします」."
+    ],
+    "hqDecisions": [],
+    "rulesApplied": [
+      "Publish only the confirmed five-line ODEN change. Keep existing Production page integration."
+    ],
+    "testPlan": [
+      "Run ODEN and Production regressions, check the browser touch and copy flows, require Production Safety Checks, then verify live bytes."
+    ]
+  }
+}
