@@ -1,0 +1,71 @@
+{
+  "schema": "yumaniwa-change-plan-lock/0.2",
+  "planDigest": "8fe07f3085e31048db1b1a8d28cc6f5b7338c73ffd9d1011ba730bfb6e3b4b41",
+  "plan": {
+    "schema": "yumaniwa-change-plan/0.2",
+    "changeId": "promote-oden-image-first",
+    "revision": 0,
+    "status": "READY",
+    "repository": "SukimaStock/yumaniwa-town",
+    "change": "Publish the verified ODEN image-first share menu.",
+    "planLevel": "standard",
+    "classes": [
+      "WORK"
+    ],
+    "authority": [
+      "Standard",
+      "Owner Decision"
+    ],
+    "environment": "staging-production",
+    "baseSha": "b5b3206eb83da60e83928d2b2121460444eb947c",
+    "canonicalSources": [
+      "Staging b9c70ad15448161b2cd0f977af405be1a61c9839 and PR #1065",
+      "Current Production ODEN game HTML"
+    ],
+    "allowedPaths": [
+      ".change-plans/promote-oden-image-first/r0.lock.json",
+      "works/oden/index.html"
+    ],
+    "conditionalPaths": [],
+    "forbiddenPaths": [
+      "tools/**",
+      ".github/**",
+      "engine/**",
+      "data/**",
+      "works/oden/assets/**"
+    ],
+    "expectedChanges": [
+      "Place Save Image before X posting in DOM order.",
+      "Focus the image action when available, otherwise retain X as fallback. Preserve all share handlers and existing text."
+    ],
+    "staticChecks": [
+      "node-syntax"
+    ],
+    "manualChecks": [
+      "Check share action order, focus when PNG is ready or unavailable, and unchanged X, save, copy and replay actions."
+    ],
+    "impactChecks": [
+      "work.runtime",
+      "work.regression"
+    ],
+    "impactExclusions": [],
+    "rollback": "Revert this Production PR and verify ODEN Pages.",
+    "outOfScope": [
+      "Gameplay, scoring, storage, image rendering, analytics, share text, shared runtime"
+    ],
+    "promotion": "Authorized selective ODEN update after successful Staging validation.",
+    "unverified": [
+      "Physical iPhone Safari and native share sheet."
+    ],
+    "ownerDecisions": [
+      "User approved image saving first and Production promotion after Staging succeeds."
+    ],
+    "hqDecisions": [],
+    "rulesApplied": [
+      "Publish only the confirmed ODEN share order and focus change. Preserve Production-specific integration."
+    ],
+    "testPlan": [
+      "Check exact diff and share order and focus; require Production Safety Checks, then verify Production deployment."
+    ]
+  }
+}
