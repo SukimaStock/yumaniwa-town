@@ -1,0 +1,71 @@
+{
+  "schema": "yumaniwa-change-plan-lock/0.2",
+  "planDigest": "72620ef02089fdbf9476dc89223329fd22c731e63b4c20cd7e2abbe201b7b359",
+  "plan": {
+    "schema": "yumaniwa-change-plan/0.2",
+    "changeId": "promote-oden-canonical-share-food",
+    "revision": 0,
+    "status": "READY",
+    "repository": "SukimaStock/yumaniwa-town",
+    "change": "Publish the verified ODEN record card ingredient correction.",
+    "planLevel": "standard",
+    "classes": [
+      "WORK"
+    ],
+    "authority": [
+      "Standard",
+      "Owner Decision"
+    ],
+    "environment": "staging-production",
+    "baseSha": "1748d0286b9f80944b36184ccd2b8b8e948d31d9",
+    "canonicalSources": [
+      "works/oden/index.html",
+      "data/work-lifecycle.json"
+    ],
+    "allowedPaths": [
+      ".change-plans/promote-oden-canonical-share-food/r0.lock.json",
+      "works/oden/index.html"
+    ],
+    "conditionalPaths": [],
+    "forbiddenPaths": [
+      "tools/**",
+      ".github/**",
+      "engine/**",
+      "data/**",
+      "works/oden/assets/**"
+    ],
+    "expectedChanges": [
+      "Replace share-only fritter with existing hanpen ingredient ganmo without changing the other five selections.",
+      "Remove unused share-only fritter artwork definitions and branches. Preserve the model, score hash, layout, sharing and storage."
+    ],
+    "staticChecks": [
+      "node-syntax"
+    ],
+    "manualChecks": [
+      "Check all six share candidates against model definitions and verify score 38 selects hanpen."
+    ],
+    "impactChecks": [
+      "work.runtime",
+      "work.regression"
+    ],
+    "impactExclusions": [],
+    "rollback": "Revert this Production PR and verify ODEN Pages.",
+    "outOfScope": [
+      "Gameplay, scoring, storage, share text, UI layout, analytics, shared runtime"
+    ],
+    "promotion": "Authorized selective Production update after successful Staging validation.",
+    "unverified": [
+      "Native iPhone rendering and share sheet."
+    ],
+    "ownerDecisions": [
+      "User requested urgent correction to use only the six actual game ingredients and Production after Staging succeeds."
+    ],
+    "hqDecisions": [],
+    "rulesApplied": [
+      "Released work requires a Standard Plan Lock. Preserve Production-specific integration."
+    ],
+    "testPlan": [
+      "Verify identical scoped change, ingredient mapping, Production Safety Checks and Pages deployment."
+    ]
+  }
+}
