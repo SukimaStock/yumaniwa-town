@@ -1,0 +1,159 @@
+{
+  "schema": "yumaniwa-change-plan-lock/0.2",
+  "planDigest": "f0ec7e5482e81e2b8452f9039a71925cabaa1a69faecb184210b9381bcdf143b",
+  "plan": {
+    "schema": "yumaniwa-change-plan/0.2",
+    "changeId": "promote-by-the-way-20261208",
+    "revision": 0,
+    "previousPlanDigest": null,
+    "revisionReason": null,
+    "status": "READY",
+    "repository": "SukimaStock/yumaniwa-town",
+    "change": "Publish only the accepted By the Way. candidate with existing town and Search/Share contracts.",
+    "planLevel": "full",
+    "classes": [
+      "SYSTEM",
+      "WORK",
+      "ASSET"
+    ],
+    "authority": [
+      "Standard",
+      "HQ Review",
+      "Owner Decision"
+    ],
+    "environment": "staging-production",
+    "baseSha": "15987e4da1bf0a1bb8acd8110a80455a33e6e97f",
+    "canonicalSources": [
+      "Production main 15987e4da1bf0a1bb8acd8110a80455a33e6e97f",
+      "Staging main b36d89d7b7edba2227f0b3cdb32593d0960faebc; Release Validator Tests 47987674449 and Pages 47987673298 successful",
+      "Staging PR #979 and data/work-lifecycle.json",
+      "Production AGENTS.md, OPERATIONS.md, RELEASE-WORKFLOW.md",
+      "Owner 2026-12-08: By the way. Itch 投稿完了！ 湯間庭町の本番環境にも反映をお願いします。"
+    ],
+    "allowedPaths": [
+      ".change-plans/promote-by-the-way-20261208/r0.lock.json",
+      "data/work-lifecycle.json",
+      "data/works.js",
+      "data/updates.js",
+      "data/ghost-dialogue.js",
+      "data/work-guide-meta.js",
+      "data/work-search-meta.js",
+      "index.html",
+      "works/by-the-way/index.html",
+      "assets/works/by-the-way/icon.png",
+      "assets/works/by-the-way/ogp.jpg",
+      "w/by-the-way/index.html",
+      "en/w/by-the-way/index.html",
+      "w/by-the-way/manifest.webmanifest",
+      "sitemap.xml",
+      ".github/workflows/tourist-desk-production-audit.yml",
+      "tests/test-pumpoko-production.cjs"
+    ],
+    "conditionalPaths": [],
+    "forbiddenPaths": [
+      "main.js",
+      "engine/**",
+      "developer-access.js",
+      "works/ambertime/**"
+    ],
+    "expectedChanges": [
+      "Select only By the Way. from the candidate lifecycle, preserving all 11 existing published works.",
+      "Copy approved artwork, manifest, and game; remove author-only debug exports and local lab artwork overrides from the production runtime; add noindex,follow to the game entry.",
+      "Preserve current Staging description and guide; add publication-date update and ghost dialogue, root discovery link and refreshed data cache revisions.",
+      "Generate Japanese and English Search/Share pages using the production generator, preserving canonical URLs, all existing published pages and sitemap entries.",
+      "Extend existing audit publication sets and candidate assertions without reducing or bypassing checks."
+    ],
+    "ownerDecisions": [
+      "Owner 2026-12-08: By the way. Itch 投稿完了！ 湯間庭町の本番環境にも反映をお願いします。",
+      "Staging candidate decision 2026-11-27: By the wayも公開に向けてstagingへの接続を進めてください。"
+    ],
+    "hqDecisions": [
+      "Use the existing embedded responsive player, venue, town analytics Work Open/Close, and manifest contract; no shared runtime changes.",
+      "Preserve existing approved Staging copy rather than silently adopt a proposed rewrite."
+    ],
+    "rulesApplied": [
+      "Separate candidate and production authorization",
+      "Selected promotion only, production branch and PR, required safety checks, then merge and verify Pages"
+    ],
+    "staticChecks": [
+      "Plan Lock and exact path diff review",
+      "Production Safety Checks",
+      "PUMPOKO Production Candidate Audit",
+      "Tourist Desk Production Candidate Audit",
+      "Production Search/Share generator and Release Validator (existing audit)",
+      "Inline game script syntax and game art source review",
+      "change-operations-regression"
+    ],
+    "manualChecks": [
+      "Owner confirmed itch.io publication; Staging Pages success observed",
+      "Post-deploy public URLs and production Pages same-SHA verification; physical-device and analytics backend remain unverified"
+    ],
+    "impactChecks": [
+      "asset.cache",
+      "asset.file",
+      "asset.rendering",
+      "ghost.runtime",
+      "ghost.work-id",
+      "risk.high-risk-review",
+      "runtime.mobile-desktop",
+      "runtime.regression",
+      "runtime.rollback",
+      "runtime.shared",
+      "search.generated-pages",
+      "search.localized-copy",
+      "search.sitemap",
+      "search.structured-data",
+      "search.validator",
+      "surface.shared",
+      "updates.runtime",
+      "updates.work-id",
+      "work.regression",
+      "work.runtime",
+      "works.analytics-id",
+      "works.direct-route",
+      "works.release-validator",
+      "works.search-share",
+      "works.town-awareness",
+      "works.venue-menu",
+      "works.production-audit",
+      "search.audit-contract",
+      "os.previous-gate",
+      "os.regression",
+      "os.provenance"
+    ],
+    "impactExclusions": [],
+    "rollback": "Revert only this production release PR and verify safety checks and Pages.",
+    "outOfScope": [
+      "Other candidate or active works, including AmberTime",
+      "Changes to town maps, shared player/engine, other artwork or runtime, SNS posts or external service settings"
+    ],
+    "promotion": "Owner 2026-12-08: By the way. Itch 投稿完了！ 湯間庭町の本番環境にも反映をお願いします。 Staging source b36d89d7b7edba2227f0b3cdb32593d0960faebc",
+    "unverified": [
+      "Physical iPhone/PC browser gameplay and external Plausible Goals; local full Git checkout unavailable."
+    ],
+    "problem": "By the Way. is candidate-ready on Staging and absent from Production.",
+    "currentContract": "Existing public town supports embedded responsive works and generated Japanese/English discovery pages.",
+    "whyExistingIsInsufficient": "Production has no By the Way. work, artwork, registration or public discovery pages.",
+    "design": "Select the approved Staging work and integrate into the existing production data, Search generator and audit contracts.",
+    "alternativesRejected": [
+      "Wholesale Staging promotion",
+      "Direct main edits",
+      "Publishing without town discovery or weakening audit gates"
+    ],
+    "migration": "No storage migration. Preserve ordinary sound and display preferences.",
+    "compatibility": "Existing production works, published URLs and standalone page/article set unchanged.",
+    "boundaryCases": [
+      "Town menu and direct route",
+      "JA/EN Search pages and canonical metadata",
+      "Home-screen icon and manifest",
+      "Touch, keyboard, sound and display settings",
+      "Production developer restrictions"
+    ],
+    "testPlan": [
+      "Run current Production Safety Checks and both audit workflows on exact candidate.",
+      "Verify generated pages, publication set and static validation via existing audits.",
+      "Check live Pages deployment and public URLs after merge."
+    ],
+    "promotionRisk": "New public work, town discovery and audit set changes; isolated and reversible, with no shared gameplay changes."
+  }
+}
