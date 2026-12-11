@@ -1,0 +1,161 @@
+{
+  "schema": "yumaniwa-change-plan-lock/0.2",
+  "planDigest": "900d40279f981d3db3ec1061349ed4504ad708c090b10f90f509e7c21a6289a5",
+  "plan": {
+    "schema": "yumaniwa-change-plan/0.2",
+    "changeId": "promote-ambertime-20261211",
+    "revision": 0,
+    "previousPlanDigest": null,
+    "revisionReason": null,
+    "status": "READY",
+    "repository": "SukimaStock/yumaniwa-town",
+    "change": "Publish the approved AmberTime v69 candidate with a production-only runtime.",
+    "planLevel": "full",
+    "classes": [
+      "SYSTEM",
+      "WORK",
+      "ASSET"
+    ],
+    "authority": [
+      "Standard",
+      "HQ Review",
+      "Owner Decision"
+    ],
+    "environment": "staging-production",
+    "baseSha": "df516273efee5511dfdeea9f38a9d18614317a17",
+    "canonicalSources": [
+      "Production main df516273efee5511dfdeea9f38a9d18614317a17",
+      "Staging main 197324c3372bb3ce1d13e5bc114a452cf993336e; PRs #1087 and #1088",
+      "Staging works/ambertime/build-release.mjs and data/work-lifecycle.json",
+      "Owner 2026-12-11: AmberTimeを本番環境にも反映してください。デバッグモードはなし。"
+    ],
+    "allowedPaths": [
+      ".change-plans/promote-ambertime-20261211/r0.lock.json",
+      "data/work-lifecycle.json",
+      "data/works.js",
+      "data/updates.js",
+      "data/ghost-dialogue.js",
+      "data/work-guide-meta.js",
+      "data/work-search-meta.js",
+      "index.html",
+      "works/ambertime/index.html",
+      "works/ambertime/v69/bgm.wav",
+      "works/ambertime/v69/title-barrel.png",
+      "works/ambertime/v69/game.js",
+      "works/ambertime/v69/formal-storage.mjs",
+      "works/ambertime/fonts/misaki_gothic_2nd.ttf",
+      "works/ambertime/fonts/misaki.txt",
+      "works/ambertime/fonts/readme.txt",
+      "works/ambertime/fonts/official-license-2026-10-19.html",
+      "assets/works/ambertime/icon.png",
+      "assets/works/ambertime/ogp.jpg",
+      "w/ambertime/index.html",
+      "en/w/ambertime/index.html",
+      "w/ambertime/manifest.webmanifest",
+      "sitemap.xml",
+      ".github/workflows/tourist-desk-production-audit.yml",
+      "tests/test-pumpoko-production.cjs"
+    ],
+    "conditionalPaths": [],
+    "forbiddenPaths": [
+      "main.js",
+      "engine/**",
+      "developer-access.js",
+      "works/ambertime/tests/**",
+      "works/ambertime/experiments/**"
+    ],
+    "expectedChanges": [
+      "Publish only AmberTime v69 using its existing production builder, with debug disabled and debug-only files excluded.",
+      "Reuse the approved Staging work entry, guide, localized search copy, assets and ghost dialogue, and add the publication record.",
+      "Generate Japanese and English discovery pages and sitemap and extend existing audit publication sets."
+    ],
+    "ownerDecisions": [
+      "Owner 2026-12-11: AmberTimeを本番環境にも反映してください。デバッグモードはなし。",
+      "Owner 2026-11-27: Prepare completed AmberTime v69 as a Staging release candidate."
+    ],
+    "hqDecisions": [
+      "Use the existing leisure center menu and embedded soft phone player, Search/Share, manifest and analytics contracts. No new scene or common runtime is required."
+    ],
+    "rulesApplied": [
+      "Separate candidate and production authorization",
+      "Selected promotion only, production branch and PR, required safety checks, then merge and verify Pages"
+    ],
+    "staticChecks": [
+      "node-syntax",
+      "change-operations-regression",
+      "Production Safety Checks",
+      "PUMPOKO Production Candidate Audit",
+      "Tourist Desk Production Candidate Audit",
+      "Release Validator and search generator"
+    ],
+    "manualChecks": [
+      "Check Chromium and WebKit production artifact, no-debug query, town route, main game and reload.",
+      "Verify the exact public deployment, runtime assets and Japanese/English routes after merge."
+    ],
+    "impactChecks": [
+      "asset.cache",
+      "asset.file",
+      "asset.rendering",
+      "ghost.runtime",
+      "ghost.work-id",
+      "risk.high-risk-review",
+      "runtime.mobile-desktop",
+      "runtime.regression",
+      "runtime.rollback",
+      "runtime.shared",
+      "search.generated-pages",
+      "search.localized-copy",
+      "search.sitemap",
+      "search.structured-data",
+      "search.validator",
+      "surface.shared",
+      "updates.runtime",
+      "updates.work-id",
+      "work.regression",
+      "work.runtime",
+      "works.analytics-id",
+      "works.direct-route",
+      "works.release-validator",
+      "works.search-share",
+      "works.town-awareness",
+      "works.venue-menu",
+      "works.production-audit",
+      "search.audit-contract",
+      "os.previous-gate",
+      "os.regression",
+      "os.provenance"
+    ],
+    "impactExclusions": [],
+    "rollback": "Revert only this production release PR and verify safety checks and Pages.",
+    "outOfScope": [
+      "Other work promotions, town layout changes, shared runtime, SNS or external analytics settings."
+    ],
+    "promotion": "Owner 2026-12-11: AmberTimeを本番環境にも反映してください。デバッグモードはなし。 Source 197324c3372bb3ce1d13e5bc114a452cf993336e.",
+    "unverified": [
+      "Physical iPhone and external analytics dashboard acceptance."
+    ],
+    "problem": "AmberTime is ready on Staging and absent from Production.",
+    "currentContract": "Existing public town supports embedded responsive works and generated Japanese/English discovery pages.",
+    "whyExistingIsInsufficient": "Production has no released AmberTime entry, runtime or discovery pages.",
+    "design": "Select the approved Staging metadata and build the exact production package through the existing release tooling.",
+    "alternativesRejected": [
+      "Wholesale Staging promotion",
+      "Direct main edits",
+      "Publishing without town discovery or weakening audit gates"
+    ],
+    "migration": "Use the existing production-specific storage scope without automatic Staging data promotion.",
+    "compatibility": "Existing production works, published URLs and standalone page/article set unchanged.",
+    "boundaryCases": [
+      "Normal and debug-query URLs",
+      "Town menu, direct routes and back navigation",
+      "Main gameplay, refresh, font and media",
+      "JA/EN canonical and share links"
+    ],
+    "testPlan": [
+      "Verify production package before merge.",
+      "Run release validator and all production checks.",
+      "Confirm exact deploy and public URLs."
+    ],
+    "promotionRisk": "New public work and its discovery metadata. The change can be reverted independently."
+  }
+}
