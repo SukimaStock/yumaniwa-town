@@ -61,6 +61,9 @@ window.GHOST_DIALOGUE = {
     },
 
     works: {
+        'ambertime': [
+            'あの樽、いつ瓶に詰めるの？'
+        ],
         'by-the-way': [
             'あの電柱のビラ、どれにした？'
         ],

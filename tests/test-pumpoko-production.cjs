@@ -10,7 +10,7 @@ const {readRegistry,assertPublication,assertProductionSnapshot}=require('../tool
 const root=path.resolve(__dirname,'..');
 const productionBaseline='ebd32c56b3c486545cec4531dd84f26ca425a1aa';
 const originalStaging='70d2d0d27ead868f6ab623cb7d0e2eaf526e1588';
-const published=["orbit","diorama-calendar","rojiura-masala","steamclock","dotweather","junkissa-dive","midnight-cola","yakitori-wars","pumpoko","coffee-factory","oden","by-the-way"];
+const published=["orbit","diorama-calendar","rojiura-masala","steamclock","dotweather","junkissa-dive","midnight-cola","yakitori-wars","pumpoko","coffee-factory","oden","by-the-way","ambertime"];
 const articles=["a6e80d044f734d4693d0926541fcba22", "note-20260904-ddca9fa0", "31beb527cad14b72a2afdc57f4b986b4", "3fbab1d8a9b14123bfdb1461a94e8098", "5b5f9715572b4d8a894c06b220c9139c", "95d48e6613ce4037907364809ee3359f", "ea784083edc146d298ba5b7c33a1b7f1", "fac8492827054dd8a3922c8b8396198a", "note-20260717-153a44e0", "note-20260731-n6565e030d711", "note-20260807-n845da26b1b0b", "note-20260917-c12ade65", "note-20261009-n308001a6a00a", "note-n21f2389ac91d"];
 const articleCatalog=require('../tools/shinpo-migrate.cjs').articleCatalog({env:'production',publishedArticles:articles,root});
 const canonical={
@@ -50,12 +50,13 @@ function decision(){
   assert.ok(entry,'pumpoko lifecycle entry required');
   assert.ok(['candidate','released'].includes(entry.status),'pumpoko must be selected candidate or released');
   const newlyPromoted=entry.status==='candidate';
-  const opts={root,env:'production',ids:published,published,articles,productionInstruction:"Owner 2026-12-08 authorizes publishing By the Way. in Yumaniwa Town: Itch 投稿完了、本番環境にも反映をお願いします。 Prior instructions authorize publishing the accepted あとだま and ODEN games in Yumaniwa Town; ODEN production instruction: User 2026-11-28: 「本番環境に反映してください」 and 「本番公開用に整えるということです。」"};
+  const opts={root,env:'production',ids:published,published,articles,productionInstruction:"Owner 2026-12-11: 「それでは、AmberTimeを本番環境にも反映してください。デバッグモードはなし」 Owner 2026-12-08 authorizes publishing By the Way. in Yumaniwa Town: Itch 投稿完了、本番環境にも反映をお願いします。 Prior instructions authorize publishing the accepted あとだま and ODEN games in Yumaniwa Town; ODEN production instruction: User 2026-11-28: 「本番環境に反映してください」 and 「本番公開用に整えるということです。」"};
   const promotions=[];
   if(newlyPromoted)promotions.push('pumpoko');
   if(registry.works.find(w=>w.id==='coffee-factory')?.status==='candidate')promotions.push('coffee-factory');
   if(registry.works.find(w=>w.id==='oden')?.status==='candidate')promotions.push('oden');
   if(registry.works.find(w=>w.id==='by-the-way')?.status==='candidate')promotions.push('by-the-way');
+  if(registry.works.find(w=>w.id==='ambertime')?.status==='candidate')promotions.push('ambertime');
   if(promotions.length)opts.promote=promotions;
   return {registry,entry,opts,newlyPromoted};
 }
@@ -66,13 +67,16 @@ test('production publication set contains only the currently selected works',()=
   const coffee=registry.works.find(w=>w.id==='coffee-factory');
   assert.ok(['candidate','released'].includes(coffee.status));
   assert.match(coffee.candidateDecision,/No merge\/deploy authorization/);
-  for(const work of registry.works.filter(w=>w.id!=='pumpoko' && w.id!=='coffee-factory' && w.id!=='oden' && w.id!=='by-the-way'))assert.equal(work.status,'released',work.id);
+  for(const work of registry.works.filter(w=>w.id!=='pumpoko' && w.id!=='coffee-factory' && w.id!=='oden' && w.id!=='by-the-way' && w.id!=='ambertime'))assert.equal(work.status,'released',work.id);
   const oden=registry.works.find(w=>w.id==='oden');
   assert.ok(['candidate','released'].includes(oden.status));
   assert.match(oden.productionInstruction,/ODEN|oden|本番|production/i);
   const btw=registry.works.find(w=>w.id==='by-the-way');
   assert.ok(['candidate','released'].includes(btw.status));
   assert.match(btw.productionInstruction,/By the way|本番|production/i);
+  const ambertime=registry.works.find(w=>w.id==='ambertime');
+  assert.ok(['candidate','released'].includes(ambertime.status));
+  assert.match(ambertime.productionInstruction,/AmberTime.*デバッグモードはなし/);
   assertPublication(registry,opts.published,opts.promote||[],opts.productionInstruction||'');
   assertProductionSnapshot(root,registry,published);
   const works=scriptVar('data/works.js','WORKS');
@@ -80,6 +84,16 @@ test('production publication set contains only the currently selected works',()=
   assert.equal(works.find(w=>w.id==='pumpoko').launch,'embedded');
   assert.equal(works.find(w=>w.id==='pumpoko').venue,'leisure_center');
   assert.equal(works.find(w=>w.id==='pumpoko').entry,'./works/pumpoko/index.html');
+});
+test('AmberTime publication uses the debug-disabled release package',()=>{
+  const work=path.join(root,'works/ambertime');
+  const html=fs.readFileSync(path.join(work,'index.html'),'utf8');
+  const bundle=fs.readFileSync(path.join(work,'v69/game.js'),'utf8');
+  assert.match(bundle,/const stagingDebugBuild = false;/);
+  assert.doesNotMatch(html,/ambertime-preview-links|v69-legacy-entry\.html|preview-cases-[ab]\.js/);
+  for(const name of ['v69-legacy-entry.html','v69/debug-fixtures.mjs','v69/preview-cases-a.js','v69/preview-cases-b.js']){
+    assert.ok(!fs.existsSync(path.join(work,name)),'unexpected debug file: '+name);
+  }
 });
 test('PUMPOKO runtime stays byte-exact; only named SEO head fields may differ',()=>{
   for(const [name,expected] of Object.entries(canonical)){
