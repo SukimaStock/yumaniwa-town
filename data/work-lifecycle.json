@@ -95,6 +95,14 @@
       "candidateDecision": "2026-11-27 作者指示：By the wayも公開に向けてstagingへの接続を進めてください。",
       "title": "By the Way.",
       "productionInstruction": "Owner 2026-12-08: 「By the way. Itch 投稿完了！ 湯間庭町の本番環境にも反映をお願いします。」"
+    },
+    {
+      "id": "ambertime",
+      "path": "works/ambertime",
+      "status": "candidate",
+      "candidateDecision": "Owner 2026-11-27: Prepare the completed v69 as a Staging release candidate. Production publication requires separate approval.",
+      "title": "AmberTime — 時間を育てる蒸留所",
+      "productionInstruction": "Owner 2026-12-11: 「それでは、AmberTimeを本番環境にも反映してください。デバッグモードはなし」"
     }
   ]
 }

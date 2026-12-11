@@ -7,6 +7,13 @@
 var TOWN_UPDATES = [
     // [UPDATES:ADD_NEWEST_HERE]
     {
+        date: "2026-12-11",
+        title: "レジャーセンターに『AmberTime』を設置",
+        body: "ウイスキーを蒸留し、樽で育て、町の店へ届ける。何代にもわたって、一つの蒸留所の歴史を紡ぐゲームです。",
+        tags: ["leisure-center", "game", "open"],
+        workIds: ["ambertime"]
+    },
+    {
         date: "2026-12-08",
         title: "レジャーセンターに『By the Way.』を設置",
         body: "一枚のビラから、三つの物語へ。16×16ドットのワンボタンゲーム。",
