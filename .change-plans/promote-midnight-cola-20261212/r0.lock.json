@@ -1,0 +1,76 @@
+{
+  "schema": "yumaniwa-change-plan-lock/0.2",
+  "planDigest": "7843fff9c9a09c36eae8ab709e369acad901de59c07045759fb9117dc4dea59b",
+  "plan": {
+    "schema": "yumaniwa-change-plan/0.2",
+    "changeId": "promote-midnight-cola-20261212",
+    "revision": 0,
+    "status": "READY",
+    "repository": "SukimaStock/yumaniwa-town",
+    "change": "Midnight Cola launch isolation and recent bottling resilience",
+    "planLevel": "standard",
+    "classes": [
+      "WORK"
+    ],
+    "authority": [
+      "Standard",
+      "Owner Decision"
+    ],
+    "environment": "staging-production",
+    "baseSha": "ecb583ec25ad1371e2ca358f577152bd5c4e8d1c",
+    "canonicalSources": [
+      "Staging #1095 292372b30a59cb83dec695bed00ea4052406695b",
+      "Production works/midnight-cola"
+    ],
+    "allowedPaths": [
+      ".change-plans/promote-midnight-cola-20261212/r0.lock.json",
+      "works/midnight-cola/sketch.js",
+      "works/midnight-cola/index.html"
+    ],
+    "conditionalPaths": [],
+    "forbiddenPaths": [
+      "tools/**",
+      ".github/**",
+      "engine/**",
+      "data/**",
+      "works/orbit-02/**"
+    ],
+    "expectedChanges": [
+      "Keep launch independent of optional bubbles and remember guide in memory",
+      "Retain session history and distinguish failed saves in Japanese and English",
+      "Validate individual bottles and preserve unreadable originals",
+      "Production script cache key"
+    ],
+    "staticChecks": [
+      "node-syntax"
+    ],
+    "manualChecks": [
+      "Chromium launch, history, replay and failure injection"
+    ],
+    "impactChecks": [
+      "work.runtime",
+      "work.regression"
+    ],
+    "impactExclusions": [],
+    "rollback": "Revert only Midnight Cola PR",
+    "outOfScope": [
+      "Other works, engine, tests and metadata"
+    ],
+    "promotion": "Midnight Cola released production update only",
+    "unverified": [
+      "Physical iPhone and end-to-end game"
+    ],
+    "ownerDecisions": [
+      "本番反映お願いします after Staging #1095"
+    ],
+    "hqDecisions": [],
+    "rulesApplied": [
+      "Released work selective production update"
+    ],
+    "testPlan": [
+      "Node model tests",
+      "Browser gameplay and failure injection",
+      "Scope, risk and impact"
+    ]
+  }
+}
