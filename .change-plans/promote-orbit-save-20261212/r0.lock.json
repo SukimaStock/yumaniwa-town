@@ -1,0 +1,73 @@
+{
+  "schema": "yumaniwa-change-plan-lock/0.2",
+  "planDigest": "673c8cf6bca3f43beaede359ba301bd560c8ec411fdc07764393142241ab3861",
+  "plan": {
+    "schema": "yumaniwa-change-plan/0.2",
+    "changeId": "promote-orbit-save-20261212",
+    "revision": 0,
+    "status": "READY",
+    "repository": "SukimaStock/yumaniwa-town",
+    "change": "Protect ORBIT HOME and MEMORY on resume, reset and interrupted writes",
+    "planLevel": "standard",
+    "classes": [
+      "WORK"
+    ],
+    "authority": [
+      "Standard",
+      "Owner Decision"
+    ],
+    "environment": "staging-production",
+    "baseSha": "eedf5a97c2537c1e859000cc0bb89ce5122133e8",
+    "canonicalSources": [
+      "Staging PR #1093 bc193564d108812557d5081f7131f309690359b3",
+      "Production works/orbit at base"
+    ],
+    "allowedPaths": [
+      ".change-plans/promote-orbit-save-20261212/r0.lock.json",
+      "works/orbit/sketch.js",
+      "works/orbit/text/ja.json",
+      "works/orbit/text/en.json",
+      "works/orbit/index.html"
+    ],
+    "conditionalPaths": [],
+    "forbiddenPaths": [
+      "tools/**",
+      ".github/**",
+      "engine/**",
+      "data/**",
+      "works/orbit-02/**"
+    ],
+    "expectedChanges": [
+      "Select verified ORBIT persistence and confirmation diff only; retain production HTML metadata"
+    ],
+    "staticChecks": [
+      "node-syntax"
+    ],
+    "manualChecks": [
+      "Isolated production browser tests and deployed asset comparison"
+    ],
+    "impactChecks": [
+      "work.runtime",
+      "work.regression"
+    ],
+    "impactExclusions": [],
+    "rollback": "Resolve any pending journal and preserve copies before reverting only ORBIT changes",
+    "outOfScope": [
+      "Engine, economy, other works, staging tests"
+    ],
+    "promotion": "Production ORBIT v2.9.35 only",
+    "unverified": [
+      "Author's physical iPhone Safari feel check remains pending until the merged Staging build is operated."
+    ],
+    "ownerDecisions": [
+      "2026-12-12 本番反映お願いします after Staging PR #1093"
+    ],
+    "hqDecisions": [],
+    "rulesApplied": [
+      "Released work selective production promotion"
+    ],
+    "testPlan": [
+      "Japanese and English Chromium persistence checks, syntax, scope, risk, impact, production safety and live hashes"
+    ]
+  }
+}
