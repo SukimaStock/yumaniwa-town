@@ -1,0 +1,75 @@
+{
+  "schema": "yumaniwa-change-plan-lock/0.2",
+  "planDigest": "492a8b69fa4278b722390472ffad1243821ddcabb8f042709767a34db59a4adc",
+  "plan": {
+    "schema": "yumaniwa-change-plan/0.2",
+    "changeId": "promote-yakitori-20261212",
+    "revision": 0,
+    "status": "READY",
+    "repository": "SukimaStock/yumaniwa-town",
+    "change": "Yakitori Wars zero-score results, consistent grilling forecasts and optional sound persistence",
+    "planLevel": "standard",
+    "classes": [
+      "WORK"
+    ],
+    "authority": [
+      "Standard",
+      "Owner Decision"
+    ],
+    "environment": "staging-production",
+    "baseSha": "abd0aaa56054e48afdd10a32959f2d4f4b591c80",
+    "canonicalSources": [
+      "Staging #1094 467a4264a91597e553f2958091014da7acdb92e1",
+      "Production works/yakitori-wars"
+    ],
+    "allowedPaths": [
+      ".change-plans/promote-yakitori-20261212/r0.lock.json",
+      "works/yakitori-wars/main.js",
+      "works/yakitori-wars/index.html"
+    ],
+    "conditionalPaths": [],
+    "forbiddenPaths": [
+      "tools/**",
+      ".github/**",
+      "engine/**",
+      "data/**",
+      "works/orbit-02/**"
+    ],
+    "expectedChanges": [
+      "Use settled scores including zero in all result paths",
+      "Share heat projection including existing gusts and placement turns",
+      "Guard sound preference storage and refresh script URL"
+    ],
+    "staticChecks": [
+      "node-syntax"
+    ],
+    "manualChecks": [
+      "Check production assets against verified Staging script and production HTML"
+    ],
+    "impactChecks": [
+      "work.runtime",
+      "work.regression"
+    ],
+    "impactExclusions": [],
+    "rollback": "Revert only the Yakitori Wars PR",
+    "outOfScope": [
+      "Other works, engine, tests and metadata"
+    ],
+    "promotion": "Yakitori Wars released production update only",
+    "unverified": [
+      "Author's physical iPhone Safari feel check remains pending until the merged Staging build is operated."
+    ],
+    "ownerDecisions": [
+      "本番反映お願いします after Staging #1094"
+    ],
+    "hqDecisions": [],
+    "rulesApplied": [
+      "Released work selective production update"
+    ],
+    "testPlan": [
+      "Node model tests",
+      "Browser gameplay and failure injection",
+      "Scope, risk and impact"
+    ]
+  }
+}
