@@ -1,0 +1,80 @@
+{
+  "schema": "yumaniwa-change-plan-lock/0.2",
+  "planDigest": "8c23c474034dc6b1ec5c4f424ad854bd28eb78c21629bbdcad0641136bf5bf66",
+  "plan": {
+    "schema": "yumaniwa-change-plan/0.2",
+    "changeId": "ambertime-analytics-production-20261211",
+    "revision": 0,
+    "previousPlanDigest": null,
+    "revisionReason": null,
+    "status": "READY",
+    "repository": "SukimaStock/yumaniwa-town",
+    "change": "Promote only the AmberTime analytics repair from Staging PR #1092, preserving the production release transformations and all gameplay and save contracts.",
+    "planLevel": "standard",
+    "classes": [
+      "WORK"
+    ],
+    "authority": [
+      "Standard",
+      "Rule",
+      "Owner Decision"
+    ],
+    "environment": "staging-production",
+    "baseSha": "3b351cdb1e3a8d904f9ebf0b9872230d4954e1d8",
+    "canonicalSources": [
+      "works/ambertime/index.html",
+      "works/ambertime/v69/game.js",
+      "SukimaStock/yumaniwa-town-staging PR #1092 candidate 90bbdf8f6e7f4569c5ab3ff55cdd6c56f7a36fd5",
+      "SukimaStock/yumaniwa-town-staging works/ambertime/build-release.mjs"
+    ],
+    "allowedPaths": [
+      ".change-plans/ambertime-analytics-production-20261211/r0.lock.json",
+      "works/ambertime/index.html",
+      "works/ambertime/v69/game.js"
+    ],
+    "conditionalPaths": [],
+    "forbiddenPaths": [
+      "main.js",
+      "town-analytics.js",
+      "data/**",
+      "engine/**",
+      "tools/**",
+      ".github/**",
+      "w/**",
+      "en/**",
+      "works/ambertime/tests/**"
+    ],
+    "expectedChanges": [
+      "Apply the tested inline analytics script and committed-operation hooks with the new cache revision.",
+      "Retain the production channel, noindex,follow, disabled staging debug build, and existing release-package asset set.",
+      "No other changes to public files."
+    ],
+    "ownerDecisions": [
+      "2026-12-11: 本番反映してください (AmberTime Plausible urgent repair)."
+    ],
+    "rulesApplied": [
+      "Staging PR #1092 must be verified before production merge.",
+      "Production baseline equals the prior Staging release output byte-for-byte for both files; promote exact transformed candidate only."
+    ],
+    "staticChecks": [
+      "node-syntax"
+    ],
+    "manualChecks": [
+      "Verify exact Staging candidate, production-only transformation, Production Safety Checks and existing audits; confirm exact Pages deployment and live resources."
+    ],
+    "impactChecks": [
+      "work.runtime",
+      "work.regression"
+    ],
+    "impactExclusions": [],
+    "rollback": "Revert only this production PR; no migration or save data changes.",
+    "outOfScope": [
+      "External Plausible Goals, physical iPhone/X browser verification, discovery-page analytics, unrelated Staging changes."
+    ],
+    "promotion": "Owner explicit production authorization; merge only after Staging QA success and production required checks.",
+    "unverified": [
+      "Actual external Plausible event receipt and Goal setup",
+      "Physical iPhone and X in-app browser"
+    ]
+  }
+}
