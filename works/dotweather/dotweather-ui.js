@@ -19,6 +19,45 @@
     return WEEKDAYS[date.getUTCDay()] + " " + String(date.getUTCDate()).padStart(2, "0");
   }
 
+// Only the weather text changes. Use the sky gradient, never live cloud or
+// particle pixels, so a passing cloud can't change the lettering.
+function lettering(city, sky){
+ const key=city.timeOfDay+'|'+sky.top+'|'+sky.bottom;
+ if(lettering.key===key)return lettering.last;
+ const night=city.timeOfDay==='night';
+ const luma=rgb=>rgb[0]*.25+rgb[1]*.65+rgb[2]*.10;
+ const top=luma(sky.top), bottom=luma(sky.bottom);
+ const at=y=>bottom+(top-bottom)*y/640;
+ const afterglow=city.timeOfDay==='dusk';
+ const light={
+  main:[255,244,236],
+  cool:night?[205,220,233]:afterglow?[210,222,252]:[205,228,249],
+  soft:night?[200,209,227]:[223,224,240]
+ };
+ const dark={main:[15,24,55],cool:[20,50,81],soft:[33,43,77]};
+ function zone(y){
+  const lum=at(y), onLight=y>400?at(466)>124:at(330)>126;
+  const ramp=onLight?dark:light;
+  const lift=Math.max(0,Math.min(1,1-Math.abs(lum-124)/85));
+  const edge=onLight?Math.max(0,158-lum):Math.max(0,lum-94);
+  return (tone,alpha)=>({
+    color:ramp[tone],alpha:Math.round(alpha+(255-alpha)*.53*lift),
+    under:edge>5?{color:onLight?[245,248,255]:[28,27,58],alpha:Math.min(100,Math.round(edge*2.4))}:null
+  });
+ }
+ const head=zone(590), now=zone(466), hour=zone(360), week=zone(212);
+ const value={
+  main:week('main',255).color,name:head('main',242), condition:head('cool',222), control:head('soft',190),
+  current:now('main',250), low:now('cool',194), high:now('main',228),
+  hourly:hour('main',218), firstIcon:hour('cool',217), icon:hour('cool',157),
+  time:hour('soft',209), date:week('cool',215), today:week('cool',224),
+  dailyIcon:week('main',194), dailyLow:week('cool',201), dailyHigh:week('main',222),
+  power:week('soft',166)
+ };
+ lettering.key=key;lettering.last=value;
+ return value;
+}
+
   class DotWeatherUI {
     constructor() {
       const cacheState = DotWeatherData.loadCachedForecasts();
@@ -69,6 +108,7 @@
       this.weatherUpdatedAt = cacheState.updatedAt || 0;
       this.weatherErrorUntil = 0;
       this.weatherRequest = null;
+      this.lastWeatherCheck = Date.now();
       this.autoRefreshTimer = 0;
       this.nextWeatherAttemptAt = 0;
       this.weatherFailures = 0;
@@ -88,10 +128,10 @@
       this.bounds = {
         city: { x: 80, y: 576, w: 200, h: 42 },
         cityLeft: { x: 40, y: 576, w: 40, h: 42 },
-        cityRight: { x: 280, y: 576, w: 40, h: 42 },
-        menu: { x: 326, y: 602, w: 24, h: 24 },
+        cityRight: { x: 280, y: 576, w: 39, h: 42 },
+        menu: { x: 320, y: 593, w: 40, h: 44 },
         hourly: { x: 0, y: 330, w: 360, h: 84 },
-        menuPanel: { x: 56, y: 178, w: 248, h: 344 },
+        menuPanel: { x: 56, y: 178, w: 248, h: 388 },
         cityPanel: { x: 24, y: 82, w: 312, h: 486 },
       };
     }
@@ -105,6 +145,7 @@
       this.transitioning = false;
       this.saveCityState();
       root.addEventListener?.("online", this.resumeWeather);
+      root.addEventListener?.("pageshow", this.resumeWeather);
       root.document?.addEventListener?.("visibilitychange", this.resumeWeather);
       const cached = this.cities.filter((city) => DotWeatherData.cityDataState(city) !== "unavailable");
       if (cached.length) SSE.analytics.track("Weather Cache Display", {
@@ -117,6 +158,7 @@
     leave() {
       this.context = null;
       root.removeEventListener?.("online", this.resumeWeather);
+      root.removeEventListener?.("pageshow", this.resumeWeather);
       root.document?.removeEventListener?.("visibilitychange", this.resumeWeather);
       this.dragging = false;
       this.closeCitySearch(true);
@@ -130,8 +172,8 @@
       const city = this.getCity();
       const state = DotWeatherData.cityDataState(city);
       if (state === "live") return city;
-      if (state === "cached") return { ...city, description: "CACHED " + this.formatUpdateTime(city.updatedAt) };
-      return { ...city, description: "UNAVAILABLE", temp: NaN, high: NaN, low: NaN, hourly: [], daily: [] };
+      if (state === "cached") return { ...city, weatherDescription: city.description, description: "CACHED " + Math.floor((Date.now() - city.updatedAt) / 60000) + "M AGO" };
+      return { ...city, weatherUnavailable: true, weather: "clear", windSpeed: 0, description: this.weatherStatus === "loading" ? "UPDATING" : "UNAVAILABLE", temp: NaN, high: NaN, low: NaN, hourly: [], daily: [] };
     }
 
     formatTemperature(value) {
@@ -215,6 +257,14 @@
           this.cityIndex = activeIndex >= 0 ? activeIndex : 0;
           this.world.setCity(this.getCity());
           this.weatherUpdatedAt = result.updatedAt;
+          if (result.failedCount) {
+            // Keep successful observations visible and use the existing retry
+            // schedule for the missing observations without a second request.
+            stage = "fetch";
+            const error = new Error("Incomplete forecast batch");
+            error.dotWeather = { type: "partial", durationMs: result.durationMs };
+            throw error;
+          }
           this.weatherStatus = "live";
           this.weatherErrorUntil = 0;
           this.nextWeatherAttemptAt = 0;
@@ -289,7 +339,10 @@
       if (this.menuOpen && this.panelMode === "addCity") this.positionCitySearchInput();
 
       this.autoRefreshTimer += dt;
-      if (this.autoRefreshTimer >= 60) {
+      // Engine dt is capped after slow frames. Do not drift behind wall time.
+      const now = Date.now();
+      if (this.autoRefreshTimer >= 60 || now - this.lastWeatherCheck >= 60000 || now < this.lastWeatherCheck) {
+        this.lastWeatherCheck = now;
         this.autoRefreshTimer = 0;
         if (!this.weatherRequest && (this.weatherFailures || DotWeatherData.needsRefreshForIds(this.cityIds))) {
           this.refreshWeather({ force: false });
@@ -330,9 +383,13 @@
 
     draw() {
       const city = this.getDisplayCity();
-      const colors = this.getTextColors(city);
+      const panelColors = this.getTextColors(city);
+      const sky = this.world.getStyle(city);
+      const colors = lettering(city,sky);
 
       this.world.draw(city, {
+        forecast: this.viewMode !== "ambient",
+        wideTemperature: this.viewMode !== "ambient" && this.formatTemperature(city.temp).length >= 5,
         lowPower: this.lowPower,
         transition: this.getTransitionView(),
       });
@@ -343,34 +400,35 @@
       this.drawFooter(city, colors);
 
       if (this.menuOpen) {
-        if (this.panelMode === "cities") this.drawCitiesPanel(city, colors);
-        else if (this.panelMode === "cityActions") this.drawCityActionsPanel(city, colors);
-        else if (this.panelMode === "addCity") this.drawAddCityPanel(city, colors);
-        else this.drawMenu(city, colors);
+        if (this.panelMode === "cities") this.drawCitiesPanel(city, panelColors);
+        else if (this.panelMode === "cityActions") this.drawCityActionsPanel(city, panelColors);
+        else if (this.panelMode === "addCity") this.drawAddCityPanel(city, panelColors);
+        else this.drawMenu(city, panelColors);
+      }
+      if (this.sceneryNoticeUntil > Date.now()) {
+        DotWeatherPixel.drawText("SESSION ONLY", 180, this.menuOpen ? 118 : 530, { scale: 1, color: colors.main, align: "center" });
       }
       this.drawDitherTransition();
     }
 
     drawHeader(city, colors) {
       DotWeatherPixel.drawText(this.fitCityName(city.name, 20), 180, 592, {
-        scale: 2,
-        spacing: 4,
-        color: colors.main,
-        alpha: 242,
+        scale: this.fitCityName(city.name,20).length>19?1.5:2,
+        spacing: Math.max(1,Math.min(4,Math.floor(212/this.fitCityName(city.name,20).length)-10)),
+        ...colors.name,
         align: "center",
       });
 
       DotWeatherPixel.drawText(this.getDisplayCity().description, 180, 558, {
         scale: 2,
-        spacing: 4,
-        color: colors.accent,
-        alpha: 222,
+        spacing: Math.max(1,Math.min(4,Math.floor(318/String(city.description||"").length)-10)),
+        ...colors.condition,
         align: "center",
       });
 
-      const controlBaseAlpha = this.citySelectMode ? 235 : 175;
+      const controlBaseAlpha = this.citySelectMode ? 235 : (colors.control.alpha);
       const controlAlpha = Math.round(this.menuAlpha * controlBaseAlpha);
-      const controlColor = colors.main;
+      const controlColor = colors.control.color;
       DotWeatherPixel.drawText("<", 58, 590, { scale: 2, color: controlColor, alpha: controlAlpha, align: "center" });
       DotWeatherPixel.drawText(">", 302, 590, { scale: 2, color: controlColor, alpha: controlAlpha, align: "center" });
 
@@ -386,8 +444,7 @@
       DotWeatherPixel.drawText(tempText, 180, 458, {
         scale: 8,
         spacing: 5,
-        color: colors.main,
-        alpha: 248,
+        ...colors.current,
         align: "center",
       });
 
@@ -398,15 +455,13 @@
       DotWeatherPixel.drawText(lowText, 180 - temperatureGap * 0.5, 416, {
         scale: 2,
         spacing: 3,
-        color: colors.accent,
-        alpha: 190,
+        ...colors.low,
         align: "right",
       });
       DotWeatherPixel.drawText(highText, 180 + temperatureGap * 0.5, 416, {
         scale: 2,
         spacing: 3,
-        color: colors.main,
-        alpha: 225,
+        ...colors.high,
         align: "left",
       });
     }
@@ -423,19 +478,16 @@
           if (x < -bounds.itemWidth || x > 360) return;
           DotWeatherPixel.drawText(this.formatTemperature(item.temp), x + 24, 378, {
             scale: 2,
-            color: colors.main,
-            alpha: 222,
+            ...colors.hourly,
             align: "center",
           });
           DotWeatherPixel.drawIcon(item.weather, x + 24, 356, {
             scale: 1.5,
-            color: index === 0 ? colors.accent : colors.sub,
-            alpha: index === 0 ? 215 : 150,
+            ...(index===0?colors.firstIcon:colors.icon),
           });
-          DotWeatherPixel.drawText(formatHour(item.dt, city.timezone), x + 24, 338, {
-            scale: 1,
-            color: colors.main,
-            alpha: 205,
+          DotWeatherPixel.drawText(formatHour(item.dt, city.timezone), x + 24, 337, {
+            scale: 1.25,
+            ...colors.time,
             align: "center",
           });
         });
@@ -450,24 +502,20 @@
         DotWeatherPixel.drawText(formatDay(item.dt, city.timezone), 32, y, {
           scale: 2,
           spacing: 3,
-          color: colors.accent,
-          alpha: 218,
+          ...colors.date,
         });
         DotWeatherPixel.drawIcon(item.weather, 146, y + 7, {
           scale: 1.5,
-          color: first ? colors.accent : colors.main,
-          alpha: first ? 225 : 205,
+          ...(first?colors.today:colors.dailyIcon),
         });
         DotWeatherPixel.drawText(this.formatTemperature(item.low), 252, y, {
           scale: 2,
-          color: colors.accent,
-          alpha: 202,
+          ...colors.dailyLow,
           align: "right",
         });
         DotWeatherPixel.drawText(this.formatTemperature(item.high), 326, y, {
           scale: 2,
-          color: colors.main,
-          alpha: 225,
+          ...colors.dailyHigh,
           align: "right",
         });
       });
@@ -477,8 +525,7 @@
       if (this.lowPower) {
         DotWeatherPixel.drawText("LOW POWER", 180, 112, {
           scale: 1,
-          color: colors.sub,
-          alpha: 100,
+          ...colors.power,
           align: "center",
         });
       }
@@ -486,8 +533,9 @@
 
     getMenuRows() {
       const frame = this.bounds.menuPanel;
-      const top = frame.y + frame.h - 96;
+      const top = frame.y + frame.h - 140;
       return [
+        { id: "scenery", y: top + 44, bounds: { x: frame.x + 12, y: top + 30, w: frame.w - 24, h: 42 } },
         { id: "cities", y: top, bounds: { x: frame.x + 12, y: top - 9, w: frame.w - 24, h: 30 } },
         { id: "update", y: top - 44, bounds: { x: frame.x + 12, y: top - 53, w: frame.w - 24, h: 30 } },
         { id: "temperature", y: top - 88, bounds: { x: frame.x + 12, y: top - 97, w: frame.w - 24, h: 30 } },
@@ -517,7 +565,7 @@
         color: colors.main,
         align: "center",
       });
-      DotWeatherPixel.drawText("LIVE FORECAST", 180, frame.y + frame.h - 64, {
+      DotWeatherPixel.drawText(this.fitCityName(city.name, 25), 180, frame.y + frame.h - 64, {
         scale: 1,
         color: colors.sub,
         alpha: 190,
@@ -526,12 +574,14 @@
 
       const rows = this.getMenuRows();
       const values = {
+        scenery: this.currentSceneryTitle(),
         cities: String(this.cities.length),
         update: this.getUpdateValue(),
         temperature: "°" + this.temperatureUnit,
         power: this.lowPower ? "ON" : "OFF",
       };
       const labels = {
+        scenery: "SCENERY",
         cities: "CITIES",
         update: "UPDATE NOW",
         temperature: "TEMPERATURE",
@@ -657,8 +707,9 @@
 
     getActionRows() {
       const frame = this.bounds.cityPanel;
-      const top = frame.y + frame.h - 150;
+      const top = frame.y + frame.h - 190;
       return [
+        { id: "scenery", y: top + 54, bounds: { x: frame.x + 28, y: top + 42, w: frame.w - 56, h: 40 } },
         { id: "up", y: top, bounds: { x: frame.x + 28, y: top - 10, w: frame.w - 56, h: 32 } },
         { id: "down", y: top - 54, bounds: { x: frame.x + 28, y: top - 64, w: frame.w - 56, h: 32 } },
         { id: "remove", y: top - 108, bounds: { x: frame.x + 28, y: top - 118, w: frame.w - 56, h: 32 } },
@@ -683,13 +734,14 @@
         align: "center",
       });
 
+      if (selected) DotWeatherPixel.drawText(this.getLocationDetail(selected), 180, frame.y + frame.h - 98, { scale: 1, color: colors.main, align: "center" });
       const disabled = {
         up: selectedIndex <= 0,
         down: selectedIndex < 0 || selectedIndex >= this.cities.length - 1,
         remove: this.cities.length <= 1,
         back: false,
       };
-      const labels = { up: "MOVE UP", down: "MOVE DOWN", remove: "REMOVE", back: "BACK" };
+      const labels = { scenery: "SCENERY", up: "MOVE UP", down: "MOVE DOWN", remove: "REMOVE", back: "BACK" };
 
       this.getActionRows().forEach((row) => {
         DotWeatherPixel.drawText(labels[row.id], 180, row.y, {
@@ -1149,6 +1201,7 @@
           }
           for (const row of this.getMenuRows()) {
             if (!SSE.ui.hit(touch, row.bounds)) continue;
+            if (row.id === "scenery") { this.startView(this.getCity().id, "menu"); return true; }
             if (row.id === "cities") this.panelMode = "cities";
             if (row.id === "update") this.refreshWeather({ force: true, reason: "manual" });
             if (row.id === "temperature") this.toggleTemperatureUnit();
@@ -1206,6 +1259,7 @@
           const selectedIndex = this.cityIds.indexOf(this.selectedCityId);
           for (const row of this.getActionRows()) {
             if (!SSE.ui.hit(touch, row.bounds)) continue;
+            if (row.id === "scenery") this.startView(this.selectedCityId, true);
             if (row.id === "up" && selectedIndex > 0) this.moveSelectedCity(-1);
             if (row.id === "down" && selectedIndex >= 0 && selectedIndex < this.cityIds.length - 1) this.moveSelectedCity(1);
             if (row.id === "remove" && this.cityIds.length > 1) this.removeSelectedCity();
@@ -1270,7 +1324,7 @@
         return true;
       }
 
-      if (touch.state === ENDED || touch.state === CANCELLED) {
+      if (touch.state === ENDED) {
         if (this.dragging) {
           this.dragging = false;
           return true;
@@ -1296,8 +1350,8 @@
         }
 
         if (SSE.ui.hit(touch, this.bounds.city)) {
-          this.citySelectMode = !this.citySelectMode;
-          SSE.audio.tone({ frequency: this.citySelectMode ? 460 : 350, duration: 0.04, volume: 0.018 });
+          this.menuOpen = true; this.panelMode = "cities";
+
           return true;
         }
       }
@@ -1306,5 +1360,6 @@
     }
   }
 
+  DotWeatherUI.lettering = lettering;
   root.DotWeatherUI = DotWeatherUI;
 })(typeof window !== "undefined" ? window : globalThis);
