@@ -1,6 +1,8 @@
 # AGENTS.md
 
-このファイルは、湯間庭町のリポジトリを扱う生成AI・コーディングエージェント向けの運用ガイドです。
+**ここは本番（公開・保守・復旧）です。町を育てる作業は [Stagingの制作ルール](https://github.com/SukimaStock/yumaniwa-town-staging/blob/main/AGENTS.md) から始めます。**
+
+本番を変更するときは [安全運用](OPERATIONS.md) と [リリース手順](RELEASE-WORKFLOW.md) に従い、作者が今回明示した範囲だけを本番の最新 main から分岐した作業ブランチに反映する。文書の更新に町や作品の公開を含めない。
 
 ## 1. このリポジトリの目的
 
@@ -21,51 +23,16 @@ https://sukimastock.github.io/yumaniwa-town/
 - 公開ページに開発用UIやデバッグ表示を残さない。
 - SEO・OGP・ホーム画面追加用のメタ情報を変更する場合は、既存設定を確認してから行う。
 
-## 3. 日常運用で触る場所
+## 3. 町の制作は Staging で行う
 
-### note記事を追加する
+| 依頼 | Staging で参照する手順 |
+| --- | --- |
+| 建物・小物・入口・通行範囲を変更 | [建物と入口](https://github.com/SukimaStock/yumaniwa-town-staging/blob/main/TOWN-BUILDING.md)・[配置データの契約](https://github.com/SukimaStock/yumaniwa-town-staging/blob/main/tools/SCENE-DATA-CONTRACT.md) |
+| 人物や景観を描く、仕草や案内を追加 | [ピクセル基準](https://github.com/SukimaStock/yumaniwa-town-staging/blob/main/YUMANIWA-PIXEL-STANDARD.md)・[散歩と仕草](https://github.com/SukimaStock/yumaniwa-town-staging/blob/main/TOWN-EXPERIENCE.md) |
+| 作品・記事・更新記録・展示ガイドを追加 | [制作・登録手順](https://github.com/SukimaStock/yumaniwa-town-staging/blob/main/OPERATIONS.md) |
+| 公開候補の範囲や完成条件を確認 | [公開条件と確認項目](https://github.com/SukimaStock/yumaniwa-town-staging/blob/main/RELEASE-WORKFLOW.md) |
 
-`data/notes.js` の次のマーカー直後に、新しい記事を追加する。
-
-```js
-// [NOTES:ADD_NEWEST_HERE]
-```
-
-### ゲーム・触れるらくがきを追加する
-
-`data/works.js` の次のマーカー直後に追加する。
-
-```js
-// [WORKS:ADD_NEWEST_HERE]
-```
-
-主な値:
-
-- `venue: "leisure_center"` → 湯窓レジャーセンター
-- `venue: "tomogushi_alley"` → 灯串横丁
-- `status: "open"` → 公開中
-- `status: "preparing"` → 制作中。町の通常メニューには出さない
-- `status: "hidden"` → 町には表示しない
-- `launch: "embedded"` → 町の共通プレイヤー内で開く
-- `launch: "external"` → 外部URLを開く
-
-### 更新履歴を追加する
-
-`data/updates.js` の次のマーカー直後に追加する。
-
-```js
-// [UPDATES:ADD_NEWEST_HERE]
-```
-
-ここへ追加した内容は、町の更新履歴に反映される。
-
-### 施設の説明やメニューを変更する
-
-`data/places.js` を確認する。
-
-### マップ・当たり判定・入口を変更する
-
-`data/station-plaza.js` など、対象エリアのデータファイルを確認する。
+制作手順の更新先は Staging に一本化する。両環境の同名文書は役割が異なるため、一方をもう一方に上書きしない。参照先は最新の制作基準であり、本番に実装済みの機能は本番のコードと配信内容で確認する。
 
 ## 4. `main.js` を触る場合
 
@@ -92,47 +59,15 @@ var DEV_MODE_ENABLED = false;
 
 公開状態では必ず `false` にする。
 
-`true` にすると、開発ボタンや開発用ショートカットが有効になる。
-明示的に依頼されない限り、`true` のまま公開ブランチへ残さないこと。
+本番では `?dev=1` でも開発機能を有効にしない。初期HTMLに開発ボタンを置かず、`developer-access.js` は `main.js` の後に読み込む。
 
-## 6. 触れるらくがき・共通プレイヤー
+## 6. 作品・共通プレイヤーの保守
 
-レジャーセンターの作品は、町の上に開く共通プレイヤーで表示する。
-作品本体は iframe 内で独立して動く。
+`data/works.js` の作品ID、設置場所、起動方法と実際の入口を照合する。`status: "open"` は町内表示を表す。公開許可は別に確認する。埋め込み作品は町から開いて操作し、閉じて歩けることを確かめる。外部作品はリンク先と町に戻った後の操作を確認する。
 
-主な場所:
+## 7. 既存作品の座標
 
-- `engine/rakugaki-engine.v1.js` → 触れるらくがき用エンジン
-- `engine/README.md` → エンジン固有の説明
-- `works/_template/` → 新しい作品を移植するときの雛形
-- `works/<作品ID>/` → 各作品
-- `data/works.js` → 作品の公開状態、設置場所、起動方法
-
-埋め込み作品の例:
-
-```js
-{
-    id: "rainy-window",
-    title: "雨の日の窓",
-    venue: "leisure_center",
-    kind: "work",
-    status: "open",
-    launch: "embedded",
-    entry: "./works/rainy-window/index.html",
-    emptyText: "この筐体は現在調整中です。"
-}
-```
-
-外部作品は `launch: "external"` と `url` を使用する。
-
-## 7. 座標ルール
-
-Rakugaki Engine の作品座標は Codea 式。
-
-- 左下が `(0, 0)`
-- Yは上向き
-
-ブラウザCanvasを使う作品では、`engine/README.md` の `createCodeaLayer()` を使用し、作品側で独自のY反転処理を重ねないこと。
+Rakugaki Engine を使う作品は左下原点・上向きが正の Codea 式。既存の `createCodeaLayer()` にY反転を重ねない。町の座標や別の描画方式に一律適用しない。
 
 ## 8. SEO・公開ページのルール
 
@@ -180,4 +115,4 @@ canonical は湯間庭町の公開URLを指す状態を維持する。作品Sear
 
 不明点があっても、既存コードから安全に判断できる範囲では既存方式に合わせること。
 
-このファイルの内容と実際のコードが食い違う場合は、実際のコードを優先し、必要であればこのファイルも更新する。
+文書と実装が食い違う場合は対象コミットと差分を確認する。実装の現状から、公開許可や安全確認の省略を推定しない。
