@@ -1,0 +1,31 @@
+(function () {
+    'use strict';
+    const ticket = document.getElementById('ym-ticket');
+    const query = new URLSearchParams(location.search);
+    if (!ticket || !ticket.showModal || location.hash ||
+        ['work','spot','place','dest','destination','open'].some(key => query.has(key))) return;
+
+    // Visitors who chose the old town on a work page have already seen the notice.
+    const root = new URL('./', location.href).href;
+    if (['w/', 'en/w/'].some(path => document.referrer.startsWith(root + path))) return;
+
+    ticket.querySelector('.stay').addEventListener('click', () => ticket.close());
+    ticket.addEventListener('keydown', event => event.stopPropagation());
+    function onArrival() {
+        const layer = document.getElementById('town-loading-layer');
+        function show() {
+            if (window.currentScene !== 'station_plaza' || !window.bgLoaded) return;
+            ticket.showModal();
+        }
+        if (!layer || !layer.classList.contains('visible')) return show();
+        const observer = new MutationObserver(() => {
+            if (!layer.classList.contains('visible')) {
+                observer.disconnect();
+                show();
+            }
+        });
+        observer.observe(layer, {attributes:true, attributeFilter:['class']});
+    }
+    if (window.YUMANIWA_ARRIVAL_READY) onArrival();
+    else window.addEventListener('yumaniwa:arrival-ready', onArrival, {once:true});
+})();
