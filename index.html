@@ -39,6 +39,7 @@
 .work-search-links:focus-within { position: fixed; top: 8px; left: 8px; right: 8px; width: auto; height: auto; max-height: 40vh; padding: 12px; overflow: auto; clip-path: none; white-space: normal; z-index: 100000; background: #0a0a0a; color: #f4efe5; }
 .work-search-links a { color: inherit; margin-right: 1em; }
 </style>
+<link rel="stylesheet" href="./archive-move.css">
 </head>
 <body>
 <!-- Static work links: available to assistive technology and keyboard focus. -->
@@ -592,5 +593,18 @@
 <script src="./share-bridge.js?rev=auto-c3efd660"></script>
 <script src="./work-ready.js?rev=auto-c4125633"></script>
 <script src="./town-editor-safe-export.js?rev=auto-8ac76bfa"></script>
+<dialog id="ym-ticket" aria-labelledby="ym-title" data-nosnippet>
+  <article>
+    <div class="issuer"><span>湯間庭駅　乗車券</span><span>№ 1224</span></div>
+    <div class="land"><div>新しい住所<b>yumaniwa.town</b></div><img alt="" src="./assets/maps/objects/facilities/station_building_01.png"></div>
+    <h2 id="ym-title">湯間庭町は引っ越しました</h2>
+    <p>ここは引っ越し前の町です。<br>2026年12月の町並みを歩けます。</p>
+    <div class="tear"></div>
+    <small>セーブデータは新しい町に自動では移りません。続きから遊ぶときは、この町でどうぞ。</small>
+    <a href="https://yumaniwa.town/?utm_source=yumaniwa_archive&amp;utm_medium=referral&amp;utm_campaign=town_move&amp;utm_content=ticket">新しい湯間庭町へ　→</a>
+    <button type="button" class="stay">このまま、あの頃の町を歩く</button>
+  </article>
+</dialog>
+<script src="./archive-move.js"></script>
 </body>
 </html>

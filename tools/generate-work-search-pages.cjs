@@ -89,6 +89,14 @@ function buildPage(id, work, meta, locale, env, articles=[]) {
   const image=base+'/assets/works/'+id+'/'+ogpFile+versionSuffix;
   const relImage=prefix+'/assets/works/'+id+'/'+ogpFile+versionSuffix;
   const play=prefix+'/?work='+id;
+  const archive=env==='production';
+  const notice=archive ? `    <aside id="ym-notice" data-nosnippet>
+      <div class="issuer">${ja?'湯間庭駅からのおしらせ':'Yumaniwa Station'}<span>2026.12</span></div>
+      <h2>${ja?'湯間庭町は引っ越しました':'Yumaniwa Town has moved'}</h2>
+      <p>${ja?'ここは引っ越し前の町です。2026年12月の町並みも、この作品も、そのまま残っています。':'This is the old town, preserved as it was in December 2026. You can still play here.'}</p>
+      <div class="address"><img alt="" src="${prefix}/assets/maps/objects/facilities/station_building_01.png"><a href="https://yumaniwa.town/?utm_source=yumaniwa_archive&amp;utm_medium=referral&amp;utm_campaign=town_move&amp;utm_content=intro_${locale}_${id}">${ja?'新しい湯間庭町へ →':'Visit the new town →'}<span>yumaniwa.town</span></a></div>
+      <small>${ja?'セーブデータは新しい町に自動では移りません。続きは下の「ここで遊ぶ」から。':'Saved progress stays here. To continue a saved game, play in the old town.'}</small>
+    </aside>\n` : '';
   const town=prefix+'/';
   const langLink=ja ? '../../en/w/'+id+'/' : '../../../w/'+id+'/';
   const theme=THEMES[id]||DEFAULT_THEME;
@@ -166,7 +174,7 @@ ${jsonScript(schema)}
   <style>
     :root{color-scheme:dark;--bg:${theme.bg};--fg:${theme.fg};--p:${theme.p};--play-bg:${theme.playBg};--play-fg:${theme.playFg};--border:${theme.border};--town:${theme.town};--note:${theme.note}}
     *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif}.card{width:min(680px,100%);padding:24px}img{display:block;width:100%;height:auto;border-radius:16px}h1{margin:22px 0 10px;font-size:clamp(28px,7vw,42px);line-height:1.2}p{margin:0;color:var(--p);font-size:16px;line-height:1.8}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}a{display:inline-block;padding:13px 18px;border-radius:999px;text-decoration:none;font-weight:700}.play{background:var(--play-bg);color:var(--play-fg)}.town{border:1px solid var(--border);color:var(--town)}.note{margin-top:18px;font-size:13px;color:var(--note)}.articles{margin-top:14px;font-size:13px}.articles a{padding:4px 0;border-radius:0;color:var(--town);font-weight:400;text-decoration:underline;text-underline-offset:3px}.language{margin-top:12px;font-size:13px}.language a{padding:0;color:var(--town);font-weight:600;text-decoration:underline;text-underline-offset:3px}
-  </style>
+  </style>${archive?'\n  <link rel="stylesheet" href="'+prefix+'/archive-move.css">':''}
   <script>
     (function () {
       var params=new URLSearchParams(window.location.search);
@@ -205,9 +213,9 @@ ${jsonScript(schema)}
     <img src="${relImage}" alt="${esc(data.imageAlt)}">
     <h1>${esc(h1)}</h1>
     <p>${esc(data.body)}</p>
-${articleLinks ? '    '+articleLinks+'\n' : ''}    <div class="actions">
-      <a class="play" href="${play}">${ja?'湯間庭町で開く':'Open in Yumaniwa Town'}</a>
-      <a class="town" href="${town}">${ja?'湯間庭町へ':'Back to Yumaniwa Town'}</a>
+${articleLinks ? '    '+articleLinks+'\n' : ''}${notice}    <div class="actions">
+      <a class="play" href="${play}">${archive?(ja?'ここで遊ぶ':'Play here'):ja?'湯間庭町で開く':'Open in Yumaniwa Town'}</a>
+      <a class="town" href="${town}">${archive?(ja?'引っ越し前の町へ':'Explore the old town'):ja?'湯間庭町へ':'Back to Yumaniwa Town'}</a>
     </div>
     <p class="note">${esc(note)}</p>
     <p class="language"><a href="${langLink}" hreflang="${ja?'en':'ja'}">${ja?'English':'日本語'}</a></p>

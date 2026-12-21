@@ -61,6 +61,7 @@
     :root{color-scheme:dark;--bg:#0a0a0a;--fg:#f4efe5;--p:#c9c1b4;--play-bg:#f0b35d;--play-fg:#25170b;--border:#5a554c;--town:#eee7dc;--note:#8f887e}
     *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif}.card{width:min(680px,100%);padding:24px}img{display:block;width:100%;height:auto;border-radius:16px}h1{margin:22px 0 10px;font-size:clamp(28px,7vw,42px);line-height:1.2}p{margin:0;color:var(--p);font-size:16px;line-height:1.8}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}a{display:inline-block;padding:13px 18px;border-radius:999px;text-decoration:none;font-weight:700}.play{background:var(--play-bg);color:var(--play-fg)}.town{border:1px solid var(--border);color:var(--town)}.note{margin-top:18px;font-size:13px;color:var(--note)}.articles{margin-top:14px;font-size:13px}.articles a{padding:4px 0;border-radius:0;color:var(--town);font-weight:400;text-decoration:underline;text-underline-offset:3px}.language{margin-top:12px;font-size:13px}.language a{padding:0;color:var(--town);font-weight:600;text-decoration:underline;text-underline-offset:3px}
   </style>
+  <link rel="stylesheet" href="../../../archive-move.css">
   <script>
     (function () {
       var params=new URLSearchParams(window.location.search);
@@ -100,9 +101,16 @@
     <h1>PUMPOKO</h1>
     <p>Touch a pumpkin and slip into a tiny world. Roll above ground, bounce below, and push your partner out of a hole to switch places. Five little stages of momentum and timing await.</p>
     <p class="articles">Japanese articles： <a lang="ja" href="../../../shinpo/pumpkin-jam/">ゲームジャムでカボチャを転がした</a></p>
+    <aside id="ym-notice" data-nosnippet>
+      <div class="issuer">Yumaniwa Station<span>2026.12</span></div>
+      <h2>Yumaniwa Town has moved</h2>
+      <p>This is the old town, preserved as it was in December 2026. You can still play here.</p>
+      <div class="address"><img alt="" src="../../../assets/maps/objects/facilities/station_building_01.png"><a href="https://yumaniwa.town/?utm_source=yumaniwa_archive&amp;utm_medium=referral&amp;utm_campaign=town_move&amp;utm_content=intro_en_pumpoko">Visit the new town →<span>yumaniwa.town</span></a></div>
+      <small>Saved progress stays here. To continue a saved game, play in the old town.</small>
+    </aside>
     <div class="actions">
-      <a class="play" href="../../../?work=pumpoko">Open in Yumaniwa Town</a>
-      <a class="town" href="../../../">Back to Yumaniwa Town</a>
+      <a class="play" href="../../../?work=pumpoko">Play here</a>
+      <a class="town" href="../../../">Explore the old town</a>
     </div>
     <p class="note">A work in Yumaniwa Town.</p>
     <p class="language"><a href="../../../w/pumpoko/" hreflang="ja">日本語</a></p>
