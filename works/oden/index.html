@@ -284,6 +284,11 @@ html,body{background:#d6d2c8;}body{background-image:none;}
 @media(max-width:360px){.clean-help .control-list.plain-marks{grid-template-columns:1fr;gap:8px 0;}.clean-help .control-list.plain-marks .gesture-mark{font-size:26px;min-width:26px;height:26px;}.clean-help .control-list.plain-marks strong{font-size:12px;}}
 /* The result is also part of this same visual system. */
 #resultModal{background:var(--oden-ground);}
+#odenMove{margin:14px auto 0;padding:13px 0 0;max-width:26em;border-top:1px solid #93836d66;color:var(--oden-ink);font-size:13px;line-height:1.65;text-align:center}
+#odenMove[hidden]{display:none}
+#odenMove p{font:inherit;margin:4px 0}
+#odenMove a{display:inline-flex;align-items:center;min-height:44px;padding:0 9px;color:inherit;font-weight:650;text-underline-offset:4px}
+#resultModal .result:has(#odenMove:not([hidden])){touch-action:pan-y;overscroll-behavior:contain}
 #resultModal .result{background:transparent;border:0;box-shadow:none;border-radius:0;max-width:480px;container-type:inline-size;}
 #resultModal h2{color:var(--oden-ink);font-size:27px;letter-spacing:-.03em;}
 #resultModal .result-count{color:var(--oden-ink);font-weight:850;font-size:min(78px,var(--record-size,78px));margin-bottom:0}
@@ -370,7 +375,12 @@ html,body,body *{-webkit-touch-callout:none;-webkit-user-select:none;user-select
 <button class="text-button" id="copyRecordText">文章をコピー</button>
 <textarea id="recordText" aria-label="共有文章" rows="4" readonly hidden></textarea>
 <p id="shareStatus" role="status"></p>
-</div></section></div>
+</div>
+<aside id="odenMove" hidden data-nosnippet aria-label="湯間庭町からのお知らせ">
+<strong>湯間庭町は引っ越しました。</strong>
+<p>これまでの記録は新しい町には移りません。<br>ここでは、今までの記録のまま遊べます。</p>
+<a href="https://yumaniwa.town/?work=oden&amp;utm_source=yumaniwa_archive&amp;utm_medium=referral&amp;utm_campaign=town_move&amp;utm_content=oden_result" target="_blank" rel="noopener noreferrer">新しい町で ODEN を遊ぶ ↗</a>
+</aside></section></div>
 <script>
 /* A compact path fallback keeps all food outlines available in older Canvas implementations. */
 if(typeof CanvasRenderingContext2D!=='undefined'&&!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=typeof r==='number'?r:Array.isArray(r)?r[0]:0;r=Math.max(0,Math.min(r||0,Math.abs(w)/2,Math.abs(h)/2));this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();return this;};}
@@ -1725,6 +1735,8 @@ function endGame(){
  count.style.setProperty('--record-size',(140/digits.length)+'cqi');
  count.setAttribute('aria-label','消去した列数：'+score);
  $('resultBest').textContent=newBest?'NEW BEST':best?'BEST '+best:'';
+ // Check on each completed run, including games started before midnight.
+ $('odenMove').hidden=Date.now()<Date.parse('2026-12-24T00:00:00+09:00');
  $('resultModal').hidden=false;
  setStatus('鍋がいっぱい');updateUI();$('restart').focus({preventScroll:true});
  trackResult('ODEN: Game Over');
