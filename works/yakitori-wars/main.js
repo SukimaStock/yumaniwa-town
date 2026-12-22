@@ -608,6 +608,7 @@ function updateGameEndWait() {
                 else { state.screen = "gameover";
                     state.winnerText = "DRAW"; }
             }
+            if (typeof window !== "undefined" && typeof CustomEvent === "function") window.dispatchEvent(new CustomEvent("winter:result", {detail: null}));
         }
     }
 }

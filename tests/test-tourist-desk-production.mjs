@@ -16,7 +16,7 @@ test('v36 production entry preserves canonical URL, local runtime dependencies, 
  assert.match(head,/<title>湯間庭町 観光協会｜町の案内・町内案内図<\/title>/);
  assert.match(head,/<meta name="description" content="[^"]+"/);
  const scripts=[...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/g)].map(m=>m[1]);
- assert.deepEqual(scripts,['analytics.js?v=0.36']);
+ assert.deepEqual(scripts,['../../archive-visit.js?v=1224','analytics.js?v=0.36']);
  for(const src of scripts)assert.ok(existsSync(fileURLToPath(new URL(src,new URL('index.html',desk)))),src);
  assert.doesNotMatch(html,/<script[^>]+src="(?:app\.js|\.\.\/.*(?:engine|lab))/);
  assert.match(html,/const authorMode=false;/);

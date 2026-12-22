@@ -11532,6 +11532,7 @@ function getResultMainFlavorDescription(
 
 
 function startResultScreen() {
+    if (typeof window !== "undefined" && typeof CustomEvent === "function") window.dispatchEvent(new CustomEvent("winter:result", {detail: gameState.language}));
     gameState.phase =
         "RESULT";
 

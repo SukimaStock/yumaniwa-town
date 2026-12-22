@@ -209,6 +209,7 @@ body.document-journey #visitor-tools{visibility:hidden}
 </dialog>
 
 <noscript>観光協会を開くにはJavaScriptが必要です。</noscript>
+<script defer src="../../archive-visit.js?v=1224" data-work="yumaniwa-tourist-desk"></script>
 <script defer src="analytics.js?v=0.36"></script>
 <script>
 /* Yumaniwa miniature room 0.27 — native front pixel editor with local drafts and preview. */
@@ -4512,7 +4513,7 @@ const brochures=[
 ];
 let brochurePage=0;
 let exhibitId=null,shareStatus='',cardGeneration=0,workHero=null,workFrame=0;
-function workUrl(id,canonical=false){if(!Object.hasOwn(WORK_CARDS,id))throw Error('Unknown work');return new URL('w/'+id+'/',canonical?'https://sukimastock.github.io/yumaniwa-town/':townUrl()).href;}
+function workUrl(id,canonical=false){if(!Object.hasOwn(WORK_CARDS,id))throw Error('Unknown work');return new URL('w/'+id+'/',canonical?(Date.now()>=Date.parse('2026-12-24T00:00:00+09:00')?'https://yumaniwa.town/':'https://sukimastock.github.io/yumaniwa-town/'):townUrl()).href;}
 // Both the visitor and the recipient land on the introduction page; no open=1.
 async function copyWork(id){const url=workUrl(id,true);try{if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');await navigator.clipboard.writeText(url);return true;}catch{const previous=document.activeElement,t=document.createElement('textarea');t.value=url;t.readOnly=true;t.style.cssText='position:fixed;left:0;top:0;opacity:0;font-size:16px';document.body.append(t);try{t.focus();t.select();t.setSelectionRange(0,url.length);return document.execCommand('copy');}catch{return false;}finally{t.remove();if(previous?.isConnected)previous.focus({preventScroll:true});}}}
 async function shareWork(id,preferShare){const generation=cardGeneration;let result='';if(preferShare&&navigator.share){try{await navigator.share({title:(WORK_CARDS[id].fullTitle||WORK_CARDS[id].title)+'｜湯間庭町',url:workUrl(id,true)});result='';}catch(e){if(e?.name==='AbortError')return;result=(await copyWork(id))?'コピーしました':'共有できません';}}else result=(await copyWork(id))?'コピーしました':'コピーできません';if(panel&&generation===cardGeneration&&journey?.phase==='open'){shareStatus=result;renderPaper();}}

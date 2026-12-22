@@ -95,14 +95,14 @@ test('AmberTime publication uses the debug-disabled release package',()=>{
     assert.ok(!fs.existsSync(path.join(work,name)),'unexpected debug file: '+name);
   }
 });
-test('PUMPOKO runtime stays byte-exact; only named SEO head fields may differ',()=>{
+test('PUMPOKO runtime stays byte-exact; only named SEO fields and the winter address loader may differ',()=>{
   for(const [name,expected] of Object.entries(canonical)){
     const full=path.join(root,name);
     assert.ok(fs.existsSync(full),'missing verified source: '+name);
     if(name==='works/pumpoko/index.html'){
       const baseline=execFileSync('git',['cat-file','blob',expected],{cwd:root,encoding:'utf8'});
-      const allowed=baseline.replace('<meta name="robots" content="noindex,nofollow">','<meta name="robots" content="noindex,follow">').replace('<title>PUMPOKO 02</title>','<title>PUMPOKO</title>');
-      assert.equal(fs.readFileSync(full,'utf8'),allowed,'only the two specified SEO head fields may change; all runtime markup/scripts must stay exact');
+      const allowed=baseline.replace('<meta name="robots" content="noindex,nofollow">','<meta name="robots" content="noindex,follow">').replace('<title>PUMPOKO 02</title>','<title>PUMPOKO</title>').replace('</head>', '<script defer src="../../archive-visit.js?v=1224" data-work="pumpoko"></script>\n</head>');
+      assert.equal(fs.readFileSync(full,'utf8'),allowed,'only the exact SEO and winter loader edits are permitted');
     }else assert.equal(execFileSync('git',['hash-object',full],{cwd:root,encoding:'utf8'}).trim(),expected,'different blob: '+name);
   }
   const actual=fs.readdirSync(path.join(root,'works/pumpoko'),{withFileTypes:true});
