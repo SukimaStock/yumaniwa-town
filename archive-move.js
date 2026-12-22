@@ -2,13 +2,6 @@
     'use strict';
     // December 24, midnight in Japan. Do not interrupt an ongoing visit.
     if (Date.now() < Date.parse('2026-12-24T00:00:00+09:00')) return;
-    const notice = document.getElementById('ym-notice');
-    if (notice) {
-        notice.hidden = false;
-        const town = document.querySelector('.actions .town');
-        if (town) town.textContent = document.documentElement.lang === 'ja' ? '引っ越し前の町へ' : 'Explore the old town';
-        return;
-    }
     const ticket = document.getElementById('ym-ticket');
     const query = new URLSearchParams(location.search);
     if (!ticket || !ticket.showModal || location.hash ||
