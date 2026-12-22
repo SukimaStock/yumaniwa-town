@@ -11910,6 +11910,7 @@
       this.age = 0;
       setGameBgm("off");
       this.exportBusy = false;
+      if (typeof window !== "undefined" && typeof CustomEvent === "function") window.dispatchEvent(new CustomEvent("winter:result", {detail: SSE.i18n.language}));
       setKeyboardPrimaryAction("result", () => {
         if (this.exportBusy || this.age < RESULT_MIN_TAP_TIME) return false;
         SSE.app.replace("briefing", { source: "again" }, { duration: "quick" });

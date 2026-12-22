@@ -5511,6 +5511,7 @@ function jdStartPlay() {
 
 function jdSetGamePhase(phase) {
   JD.gamePhase = phase;
+    if (phase === PHASE_RESULT && typeof window !== "undefined" && typeof CustomEvent === "function") window.dispatchEvent(new CustomEvent("winter:result", {detail: jdIsEnglish() ? "en" : "ja"}));
 }
 
 function jdGetOpeningMonologuePages() {
