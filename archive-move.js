@@ -1,5 +1,7 @@
 (function () {
     'use strict';
+    // December 24, midnight in Japan. Do not interrupt an ongoing visit.
+    if (Date.now() < Date.parse('2026-12-24T00:00:00+09:00')) return;
     const ticket = document.getElementById('ym-ticket');
     const query = new URLSearchParams(location.search);
     if (!ticket || !ticket.showModal || location.hash ||

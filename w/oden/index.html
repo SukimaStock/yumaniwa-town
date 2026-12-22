@@ -106,12 +106,19 @@
     *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif}.card{width:min(680px,100%);padding:24px}img{display:block;width:100%;height:auto;border-radius:16px}h1{margin:22px 0 10px;font-size:clamp(28px,7vw,42px);line-height:1.2}p{margin:0;color:var(--p);font-size:16px;line-height:1.8}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}a{display:inline-block;padding:13px 18px;border-radius:999px;text-decoration:none;font-weight:700}.play{background:var(--play-bg);color:var(--play-fg)}.town{border:1px solid var(--border);color:var(--town)}.note{margin-top:18px;font-size:13px;color:var(--note)}.articles{margin-top:14px;font-size:13px}.articles a{padding:4px 0;border-radius:0;color:var(--town);font-weight:400;text-decoration:underline;text-underline-offset:3px}.language{margin-top:12px;font-size:13px}.language a{padding:0;color:var(--town);font-weight:600;text-decoration:underline;text-underline-offset:3px}
   </style>
   <link rel="stylesheet" href="../../archive-move.css">
+  <style>#ym-notice[hidden]{display:none}</style>
   <script>
     (function () {
       var params=new URLSearchParams(window.location.search);
       // Keep campaign attribution until the visitor reaches the measured town page.
       // Routing parameters belong to each existing link, never to the incoming URL.
       document.addEventListener("DOMContentLoaded", function () {
+        var notice = document.getElementById?.("ym-notice");
+        if (notice && Date.now() >= Date.parse("2026-12-24T00:00:00+09:00")) {
+          notice.hidden = false;
+          var townLink = document.querySelector(".actions .town");
+          if (townLink) townLink.textContent = "引っ越し前の町へ";
+        }
         var campaignKeys=["utm_source","utm_medium","utm_campaign","utm_content","utm_term"];
         if (!campaignKeys.some(function (key) { return !!params.get(key); })) return;
         var links=document.querySelectorAll(".actions a, .language a");
@@ -144,7 +151,7 @@
     <img src="../../assets/works/oden/ogp.jpg?v=20261127-logo" alt="ODENのロゴと、おでんの具が並ぶ鍋のゲーム画面">
     <h1>ODEN</h1>
     <p>おでんの具を鍋に並べる落ちものパズル。横一列、出汁がしみたら出来上がり。</p>
-    <aside id="ym-notice" data-nosnippet>
+    <aside id="ym-notice" hidden data-nosnippet>
       <div class="issuer">湯間庭駅からのおしらせ<span>2026.12</span></div>
       <h2>湯間庭町は引っ越しました</h2>
       <p>ここは引っ越し前の町です。2026年12月の町並みも、この作品も、そのまま残っています。</p>
@@ -153,7 +160,7 @@
     </aside>
     <div class="actions">
       <a class="play" href="../../?work=oden">ここで遊ぶ</a>
-      <a class="town" href="../../">引っ越し前の町へ</a>
+      <a class="town" href="../../">湯間庭町へ</a>
     </div>
     <p class="note">湯間庭町にある作品のひとつです。</p>
     <p class="language"><a href="../../en/w/oden/" hreflang="en">English</a></p>
