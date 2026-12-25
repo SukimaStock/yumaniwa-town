@@ -55,8 +55,23 @@ jobs:
               main = main_path.read_text(encoding='utf-8')
               gate = gate_path.read_text(encoding='utf-8')
 
-              if 'noindex' in index.lower():
-                  errors.append('production index.html contains noindex')
+              # This repository serves the winter archive only.
+              for page in Path('.').rglob('*.html'):
+                  if page.name == 'google8d3db45d14c1014a.html':
+                      if page.read_bytes() != b'google-site-verification: google8d3db45d14c1014a.html':
+                          errors.append('Google verification file changed')
+                      continue
+                  head = page.read_bytes().split(b'</head>', 1)[0]
+                  rules = re.findall(br'<meta\b[^>]*name=["\'](?:robots|googlebot)["\'][^>]*>', head, re.I)
+                  expected = b'noindex,follow'
+                  if page.as_posix() == 'works/_template/index.html':
+                      expected = b'noindex,nofollow'
+                  elif page.as_posix() in ('tools/shinpo-template.html', 'tools/shinpo-index-template.html'):
+                      expected = b'noindex,{{linkPolicy}}'
+                  if len(rules) != 1 or b'name="robots" content="' + expected + b'"' not in rules[0]:
+                      errors.append(f'{page}: incorrect winter robots policy')
+              if Path('sitemap.xml').exists() or Path('robots.txt').read_text().splitlines() != ['User-agent: *', 'Allow: /']:
+                  errors.append('Archive must allow recrawling without a sitemap')
 
               if 'var DEV_MODE_ENABLED = false;' not in main:
                   errors.append('main.js default DEV_MODE_ENABLED must remain false')

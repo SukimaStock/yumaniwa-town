@@ -6,12 +6,12 @@ test('all 20 vendor source files and two existing shared assets match verified S
 test('all eight objects load from production-local URLs, never from Staging or Lab',async()=>{const calls=[];const scene=await loadDesk(async url=>{calls.push(url.href);assert.ok(url.href.includes('/works/yumaniwa-tourist-desk/vendor/3d/'));return {ok:true,json:async()=>JSON.parse(readFileSync(url,'utf8'))};});assert.equal(scene.items.length,8);assert.equal(calls.length,9);assert.equal(scene.items.filter(i=>i.player.controls?.length).length,6);scene.step(.1);});
 test('leaning zoom and exact return retain independently pickable phone/stamp in four viewports',()=>{for(const [width,height] of [[390,844],[844,390],[768,1024],[1366,900]]){const scene=new DeskScene(items());scene.resize(width,height);const initial={distance:scene.camera.distance,pitch:scene.pitch,view:scene.view.slice()};scene.setZoom(1.6);assert.ok(scene.pitch<initial.pitch);assert.ok(scene.camera.distance<initial.distance*.75);const rect={left:0,top:0,width,height};for(const id of ['rotary-dial-telephone','ticket-stamper','tilting-reading-lamp','sliding-matchbox']){const item=scene.items.find(i=>i.id===id),mesh=item.player.snapshot();let found=0;for(const tri of mesh.triangles){const c=tri.indices.reduce((p,k)=>p.map((v,j)=>v+mesh.rest[k][j]/3),[0,0,0]);const xy=scene.camera.project(item.toWorld(c),rect,scene.view);if(xy[0]<0||xy[0]>width||xy[1]<0||xy[1]>height)continue;const hit=scene.exactPick(...xy,rect);if(hit?.item===item&&item.player.control(hit.part))found++;}assert.ok(found>0,width+' '+id);}scene.setZoom(1);assert.equal(scene.pitch,initial.pitch);assert.equal(scene.camera.distance,initial.distance);assert.deepEqual(scene.view,initial.view);}});
 test('two-finger pinch cancels object and drains remaining contacts without a tap',()=>{let zoom=1,cancel=0;const p=new PinchZoom({getZoom:()=>zoom,setZoom:v=>zoom=Math.min(1.6,Math.max(1,v)),cancelObject:()=>cancel++});const e=(pointerId,x)=>({pointerId,clientX:x,clientY:0,pointerType:'touch'});assert.equal(p.down(e(1,0)),false);assert.equal(p.down(e(2,100)),true);assert.equal(cancel,1);p.move(e(2,150));assert.equal(zoom,1.5);assert.equal(p.end(e(2,150)),true);assert.equal(p.move(e(1,80)),true);assert.equal(p.end(e(1,80)),true);assert.equal(p.mode,'idle');});
-test('v36 production entry preserves canonical URL, local runtime dependencies, and sitemap identity',()=>{
+test('v36 production entry preserves canonical URL, local runtime dependencies, and winter search exclusion',()=>{
  const html=read('works/yumaniwa-tourist-desk/index.html');
  const head=html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1]||'';
- assert.match(head,/<meta name="robots" content="index,follow">/);
+ assert.match(head,/<meta name="robots" content="noindex,follow">/);
  assert.match(head,/<link rel="canonical" href="https:\/\/sukimastock.github.io\/yumaniwa-town\/works\/yumaniwa-tourist-desk\/">/);
- assert.doesNotMatch(head,/noindex/i);
+ assert.equal((head.match(/name="(?:robots|googlebot)"/gi)??[]).length,1);
  assert.equal((head.match(/rel="canonical"/g)??[]).length,1);
  assert.match(head,/<title>湯間庭町 観光協会｜町の案内・町内案内図<\/title>/);
  assert.match(head,/<meta name="description" content="[^"]+"/);
@@ -21,8 +21,7 @@ test('v36 production entry preserves canonical URL, local runtime dependencies, 
  assert.doesNotMatch(html,/<script[^>]+src="(?:app\.js|\.\.\/.*(?:engine|lab))/);
  assert.match(html,/const authorMode=false;/);
  assert.match(html,/<canvas\b[^>]*id="room"/);
- const sm=read('sitemap.xml');
- assert.equal((sm.match(/\/works\/yumaniwa-tourist-desk\//g)??[]).length,1);
+ assert.equal(existsSync(new URL('sitemap.xml',root)),false);
  const data=JSON.parse(read('data/standalone-pages.json'));
  const entry=data.pages.find(x=>x.id==='yumaniwa-tourist-desk');
  assert.equal(entry.path,'works/yumaniwa-tourist-desk');

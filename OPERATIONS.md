@@ -86,7 +86,7 @@ GPT / ChatGPT から production `main` へ直接書き込まない。
 
 production 固有の次の条件を守る。
 
-- `index.html` に `noindex` を入れない
+- 2026年冬版の公開ページは `noindex,follow` を維持し、クロールを許可する。`sitemap.xml` は配信しない。
 - `main.js` の既定値は `DEV_MODE_ENABLED = false`
 - 本番では `?dev=1` を含め開発機能を起動しない。開発ボタンは初期HTMLへ置かず、stagingでのみ利用する
 - `developer-access.js` は `main.js` より後に読み込む
