@@ -232,25 +232,10 @@ ${articleLinks ? '    '+articleLinks+'\n' : ''}${notice}    <div class="actions"
 }
 
 function buildSitemap(ids, standalone=[], articles=[], env='production') {
-  const {base}=siteEnvironment(env);
-  // noindex staging has no indexable URLs; omit the sitemap rather than emit an invalid empty urlset.
-  if(env==='staging')return null;
-  const lines=[
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    '  <url><loc>'+base+'/</loc></url>'
-  ];
-  for (const id of ids) {
-    lines.push('  <url><loc>'+base+'/w/'+id+'/</loc></url>');
-    lines.push('  <url><loc>'+base+'/en/w/'+id+'/</loc></url>');
-  }
-  for (const page of standalone) lines.push('  <url><loc>'+page.url+'</loc></url>');
-  if(articles.length) {
-    lines.push('  <url><loc>'+base+'/shinpo/</loc></url>');
-    for(const article of articles)lines.push('  <url><loc>'+base+'/'+esc(article.url.replace(/^\.?\//,''))+'</loc></url>');
-  }
-  lines.push('</urlset>','');
-  return lines.join('\n');
+  // Neither the winter archive nor staging publishes an indexable URL list.
+  const {robots}=siteEnvironment(env);
+  if (!robots.split(',').includes('noindex')) throw new Error('Unexpected indexable environment: '+env);
+  return null;
 }
 
 function ensureDir(file) { fs.mkdirSync(path.dirname(file),{recursive:true}); }

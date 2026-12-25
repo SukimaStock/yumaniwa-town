@@ -12,9 +12,9 @@ vm.runInContext(read('data/works.js'),works);
 const places=[...html.matchAll(/\{id:\d+,key:'([a-z_]+)',name:/g)].map(m=>m[1]);
 const cardSource=html.match(/const WORK_CARDS=Object\.freeze\(\{([\s\S]*?)\n\}\);/)[1];
 const cards=[...cardSource.matchAll(/^\s*'([a-z-]+)':\{/gm)].map(m=>m[1]);
-function routeFunctions(base){
+function routeFunctions(base,now){
  const loc=new URL(base+'works/yumaniwa-tourist-desk/');
- const context=vm.createContext({location:loc,URL,WORK_CARDS:Object.fromEntries(cards.map(id=>[id,{}]))});
+ const context=vm.createContext({location:loc,URL,Date:class extends Date {static now(){return now;}},WORK_CARDS:Object.fromEntries(cards.map(id=>[id,{}]))});
  for(const name of ['townUrl','workUrl'])vm.runInContext(html.split('\n').find(l=>l.startsWith('function '+name+'(')),context);
  return context;
 }
@@ -27,11 +27,18 @@ test('eleven exhibit cards resolve to open works and real introduction pages',()
  for(const id of cards){assert.equal(works.WORKS.find(w=>w.id===id)?.status,'open',id);assert.ok(existsSync(new URL('w/'+id+'/index.html',root)),id);}
  assert.doesNotMatch(cardSource,/atodama|rainy-window/);
 });
-test('production and staging stay within their own town; shares use canonical introduction',()=>{
+test('local visits stay in the same town; only shared links change at the move',()=>{
+ const move=Date.parse('2026-12-24T00:00:00+09:00');
  for(const repo of ['yumaniwa-town','yumaniwa-town-staging']){
-  const base='https://sukimastock.github.io/'+repo+'/', c=routeFunctions(base);
-  for(const id of places)assert.equal(c.townUrl({place:id}),base+'?place='+id);
-  for(const id of cards){assert.equal(c.workUrl(id),base+'w/'+id+'/');assert.equal(c.workUrl(id,true),'https://sukimastock.github.io/yumaniwa-town/w/'+id+'/');}
+  const base='https://sukimastock.github.io/'+repo+'/';
+  for(const [now,shared] of [[move-1,'https://sukimastock.github.io/yumaniwa-town/'],[move,'https://yumaniwa.town/']]){
+   const c=routeFunctions(base,now);
+   for(const id of places)assert.equal(c.townUrl({place:id}),base+'?place='+id);
+   for(const id of cards){
+    assert.equal(c.workUrl(id),base+'w/'+id+'/');
+    assert.equal(c.workUrl(id,true),shared+'w/'+id+'/');
+   }
+  }
  }
 });
 test('accepted v36 art and furniture are unchanged exactly',()=>{
@@ -49,8 +56,8 @@ test('production preserves the exit and disables author editing even with dev=1'
  assert.match(html,/authorMode\?localStorage\.getItem\(STORAGE_KEY\):null/);
  assert.match(html,/visitor-exit'\)\.addEventListener\('click',\(\)=>goTown\(\{place:'station_plaza'\}\)\)/);
 });
-test('the old desk list is replaced; production is indexable and poster has no links',()=>{
- assert.match(html,/<meta name="robots" content="index,follow">/);
+test('the old desk list is replaced; winter archive is excluded from search and poster has no links',()=>{
+ assert.match(html,/<meta name="robots" content="noindex,follow">/);
  assert.match(html,/<title>湯間庭町 観光協会｜町の案内・町内案内図<\/title>/);
  assert.match(html,/<link rel="canonical" href="https:\/\/sukimastock.github.io\/yumaniwa-town\/works\/yumaniwa-tourist-desk\/">/);
  assert.doesNotMatch(html,/<ul class="notices">|<div class="desk-guide-strip">/);

@@ -108,7 +108,7 @@ function articleCatalog(options = {}) {
 function renderIndex(catalog, env = 'staging') {
   const site = siteEnvironment(env);
   const entries = catalog.map(a=>'<li><time datetime="'+escape(a.date)+'">'+escape(a.date)+'</time><a href="./'+escape(a.slug)+'/">'+escape(a.title)+'</a></li>').join('\n');
-  const values={robots:site.robots,canonical:site.base+'/shinpo/',entries};
+  const values={linkPolicy:site.robots.split(',')[1],canonical:site.base+'/shinpo/',entries};
   return read('tools/shinpo-index-template.html').replace(/\{\{(\w+)\}\}/g,(_,k)=>{assert(k in values,'Unknown index field '+k);return values[k];});
 }
 function render(a, m, env = 'staging') {
@@ -117,7 +117,7 @@ function render(a, m, env = 'staging') {
   const site = siteEnvironment(env);
   const img = a.cover.match(/src="\.\.\/\.\.\/(assets\/shinpo\/[^"?]+)"/);
   assert(img,'Cover must use an acquired local assets/shinpo image');
-  const values = {title:escape(m.title), date:escape(m.publishedAt || m.publish_date), description:escape(a.description || m.title), ogDescription:escape(a.ogDescription || m.title), robots:site.robots, canonical:site.base+'/shinpo/'+a.slug+'/', ogImage:site.base+'/'+img[1], navDate:escape(a.navDate), displayDate:escape(a.displayDate), cover:a.cover, body:a.blocks.map(b=>b.html).join('\n'), afterword:a.afterword};
+  const values = {title:escape(m.title), date:escape(m.publishedAt || m.publish_date), description:escape(a.description || m.title), ogDescription:escape(a.ogDescription || m.title), linkPolicy:site.robots.split(',')[1], canonical:site.base+'/shinpo/'+a.slug+'/', ogImage:site.base+'/'+img[1], navDate:escape(a.navDate), displayDate:escape(a.displayDate), cover:a.cover, body:a.blocks.map(b=>b.html).join('\n'), afterword:a.afterword};
   return read('tools/shinpo-template.html').replace(/\{\{#backnumber\}\}([\s\S]*?)\{\{\/backnumber\}\}/g,(_,css)=>a.backnumber ? css : '').replace(/\{\{(\w+)\}\}/g,(_,k)=>{assert(k in values,'Unknown template field '+k);return values[k];});
 }
 function prospective(o) {

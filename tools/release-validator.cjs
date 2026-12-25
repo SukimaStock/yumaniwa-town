@@ -259,35 +259,12 @@ function validate(options) {
     if (options.env === 'production' && published) for (const w of works.filter(w => w.status === 'open')) if (!published.includes(w.id)) add('FAIL',w.id,'release.unapproved-open','candidate contains an open work outside the explicit publication set');
     let standalone=[];
     try{standalone=readStandalonePages(root);if(options.env==='production')for(const page of standalone)validateStandaloneHtml(root,page);}catch(error){add('FAIL','*','standalone.publication',error.message);}
-    let sitemap = [];
-    const sm = path.join(root, 'sitemap.xml');
-    if (!fs.existsSync(sm)) add(options.env === 'production' ? 'FAIL' : 'PASS','*','sitemap.file',options.env==='production'?'production sitemap.xml missing':'staging intentionally has no sitemap');
-    else if(options.env==='staging') add('FAIL','*','sitemap.environment','staging noindex pages must not have a sitemap');
-    else {
-        const xml = fs.readFileSync(sm,'utf8').replace(/<!--[\s\S]*?-->/g,'');
-        if (!/<urlset\b/.test(xml) || !/<\/urlset>/.test(xml)) add('FAIL','*','sitemap.xml','expected XML urlset');
-        sitemap = [...xml.matchAll(/<loc\b[^>]*>([\s\S]*?)<\/loc>/g)].map(m => decode(m[1].trim()));
-        if (new Set(sitemap).size !== sitemap.length) add('FAIL','*','sitemap.duplicate','duplicate loc URL');
-        for (const value of [...xml.matchAll(/<lastmod>(.*?)<\/lastmod>/g)].map(m => m[1])) {
-            if (!/^\d{4}-\d{2}-\d{2}(?:T[^\s]+)?$/.test(value) || !Number.isFinite(Date.parse(value)) || !Number.isFinite(Date.parse(value.slice(0,10))) || new Date(value.slice(0,10)).toISOString().slice(0,10) !== value.slice(0,10) || value.slice(0,10) > new Date().toISOString().slice(0,10)) add('FAIL','*','sitemap.lastmod','invalid/future lastmod: ' + value);
-        }
-        add('WARNING','*','sitemap.lastmod','lastmod content accuracy needs history review; not required to equal today; no dates generated');
-        if (!published) add('WARNING','*','sitemap.membership','unpublished membership UNVERIFIED: provide explicit publication set');
-        else for (const url of sitemap) {
-            try {
-                const u = new URL(url);
-                const basePath = new URL(BASE).pathname;
-                const rel = u.pathname.startsWith(basePath) ? u.pathname.slice(basePath.length) : '';
-                let m = rel.match(/^w\/([^/]+)\/?$/);
-                let locale = 'ja';
-                if (!m) { m = rel.match(/^en\/w\/([^/]+)\/?$/); locale = 'en'; }
-                if (m) {
-                    const expected = locale === 'ja' ? BASE + 'w/' + m[1] + '/' : BASE + 'en/w/' + m[1] + '/';
-                    check(published.includes(m[1]) && url === expected, m[1], 'sitemap.membership','sitemap work URL must be canonical and in explicit publication set: ' + url);
-                } else if (url !== BASE && !standalone.some(page=>page.url===url) && !(articles.length && url===BASE+'shinpo/') && !articles.some(article=>url===BASE+article.url.replace(/^\.?\//,''))) add('HQ_REQUIRED','*','sitemap.nonwork','non-work URL outside current root/w and en/w policy: ' + url);
-            } catch { add('FAIL','*','sitemap.url','invalid URL: ' + url); }
-        }
-        if (published) check(fs.readFileSync(sm,'utf8') === buildSearchSitemap(published,standalone,articles,options.env),'*','sitemap.generated','sitemap.xml must exactly match Search/Share generator output for the explicit publication set');
+    check(buildSearchSitemap(published,standalone,articles,options.env)===null &&
+          !fs.existsSync(path.join(root,'sitemap.xml')),'*','sitemap.file','noindex site must not publish a sitemap');
+    if (options.env === 'production') {
+        const rootPage = html(fs.readFileSync(path.join(root,'index.html'),'utf8'));
+        check(rootPage.meta('robots').join(',')==='noindex,follow','*','archive.robots','winter entrance requires noindex,follow');
+        check(!/^\s*(?:Disallow\s*:\s*\S|Sitemap\s*:)/im.test(fs.readFileSync(path.join(root,'robots.txt'),'utf8')),'*','archive.crawl','allow recrawling with no sitemap');
     }
     if(articles.length) {
         const expectedUrls=new Set(articles.map(a=>searchBase+a.url.replace(/^\.?\//,'')));
@@ -301,7 +278,7 @@ function validate(options) {
                 const canonicals=parsed.tags('link').filter(a=>(a.rel || '').toLowerCase()==='canonical');
                 check(canonicals.length===1 && canonicals[0].href===canonical,'*','articles.canonical','article/index canonical matches environment: '+canonical);
                 const robots=parsed.meta('robots').join(',').toLowerCase().split(/[\s,]+/);
-                check(options.env==='production'?robots.includes('index') && robots.includes('follow') && !robots.some(x=>['noindex','nofollow','none'].includes(x)):robots.includes('noindex'),'*','articles.robots','article/index robots match environment');
+                check(options.env==='production'?robots.join(',') === 'noindex,follow':robots.includes('noindex'),'*','articles.robots','article/index robots match environment');
                 if(item.title) {
                     check(parsed.meta('og:url').length===1 && parsed.meta('og:url')[0]===canonical,'*','articles.og-url','article OGP URL matches canonical');
                     const image=parsed.meta('og:image');
@@ -418,7 +395,7 @@ function validate(options) {
                 check(byLang['x-default'] === canonical,id,'search.x-default',locale+' x-default must point to Japanese canonical');
 
                 const robotsLocalized = localized.meta('robots').join(',').toLowerCase().split(/[\s,]+/);
-                if (options.env === 'production') check(robotsLocalized.includes('index') && robotsLocalized.includes('follow') && !robotsLocalized.some(x=>['noindex','nofollow','none'].includes(x)),id,'search.localized-robots',locale+' production page requires index,follow');
+                if (options.env === 'production') check(robotsLocalized.join(',') === 'noindex,follow',id,'search.localized-robots',locale+' winter page requires noindex,follow');
                 else check(robotsLocalized.includes('noindex') || robotsLocalized.includes('none'),id,'search.localized-robots',locale+' staging page requires noindex');
 
                 const scripts = localized.scripts.filter(s => (s.attrs.type || '').toLowerCase() === 'application/ld+json');
@@ -479,7 +456,7 @@ function validate(options) {
             check(single('og:url') === canonical,id,'search.og-url','og:url must equal canonical');
             const robots = page.meta('robots').join(',').toLowerCase().split(/[\s,]+/);
             if (options.env === 'production') check(!page.meta('googlebot').join(',').toLowerCase().split(/[\s,]+/).some(x=>['noindex','nofollow','none'].includes(x)),id,'search.googlebot','no restrictive Googlebot override');
-            if (options.env === 'production') check(robots.includes('index') && robots.includes('follow') && !robots.some(x=>['noindex','nofollow','none'].includes(x)),id,'search.robots','production requires index,follow; noindex/nofollow/none forbidden');
+            if (options.env === 'production') check(robots.join(',') === 'noindex,follow',id,'search.robots','winter archive requires noindex,follow');
             else check(robots.includes('noindex') || robots.includes('none'),id,'search.robots','staging requires noindex (correct environment policy)');
             check(!page.metas.some(a => (a['http-equiv'] || '').toLowerCase()==='refresh'),id,'search.meta-refresh','no automatic meta refresh');
             try {
@@ -508,10 +485,6 @@ function validate(options) {
                 }
             } catch(e) { add('FAIL',id,'ogp.url',e.message); }
             check(reachable.has(canonical),id,'search.discovery','static followable link path from root to '+canonical+' required');
-        }
-        if (options.env === 'production') {
-            check(sitemap.includes(canonical),id,'sitemap.inclusion','Japanese canonical URL must be in sitemap: '+canonical);
-            check(sitemap.includes(enCanonical),id,'sitemap.inclusion-en','English canonical URL must be in sitemap: '+enCanonical);
         }
         try {
             const links = []; const c = context({ location:{search:'?work='+id}, document:{createElement:()=>({}),head:{appendChild:l=>links.push(l)}} });

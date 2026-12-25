@@ -111,15 +111,16 @@ test('PUMPOKO runtime stays byte-exact; only named SEO fields and the winter add
   walk(path.join(root,'works/pumpoko'));
   assert.equal(n,20,'work runtime must contain exactly 20 canonical files');
 });
-test('Selected Search / Share pages and sitemap match production generator',()=>{
+test('Winter links match the generator and the sitemap stays retired',()=>{
   const works=scriptVar('data/works.js','WORKS'),meta=scriptVar('data/work-search-meta.js','WORK_SEARCH_META');
-  assert.equal(fs.readFileSync(path.join(root,'sitemap.xml'),'utf8'),buildSitemap(published,readStandalonePages(root),articleCatalog,'production'));
+  assert.equal(buildSitemap(published,readStandalonePages(root),articleCatalog,'production'),null);
+  assert.equal(fs.existsSync(path.join(root,'sitemap.xml')),false);
   for(const id of published)for(const [locale,folder] of [['ja','w'],['en','en/w']]){
     const work=works.find(w=>w.id===id);
     const actual=fs.readFileSync(path.join(root,folder,id,'index.html'),'utf8');
     const expected=buildPage(id,work,meta[id],locale,'production',articleCatalog);
     assert.equal(actual,expected,'non-canonical Search/Share page '+id+' '+locale);
-    assert.match(actual,/index,follow,max-image-preview:large/);
+    assert.match(actual,/<meta name="robots" content="noindex,follow">/);
   }
   const rootHtml=fs.readFileSync(path.join(root,'index.html'),'utf8');
   for(const id of published)assert.ok(rootHtml.includes('./w/'+id+'/'),'root lacks static discovery of '+id);
@@ -137,11 +138,10 @@ test('full read-only Release Validator checks the current production snapshot',(
 test('retired works retain an unavailable identity but no public playable or discovery files',()=>{
   const works=scriptVar('data/works.js','WORKS');
   const historical=fs.readFileSync(path.join(root,'data/updates.js'),'utf8');
-  const sitemap=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');
+  assert.equal(fs.existsSync(path.join(root,'sitemap.xml')),false);
   for(const id of ['atodama','rainy-window']){
     assert.equal(works.find(w=>w.id===id)?.status,'hidden');
     assert.match(historical,new RegExp(id));
-    assert.ok(!sitemap.includes('/'+id+'/'));
     for(const folder of ['works','w','en/w','assets/works']){
       assert.ok(!fs.existsSync(path.join(root,folder,id)),folder+'/'+id+' must not be deployed');
     }

@@ -16,7 +16,8 @@ function validateStandaloneHtml(root,p){
  const html=fs.readFileSync(file,'utf8'),head=html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1]||'';
  const canonical=[...head.matchAll(/<link\b[^>]*>/gi)].filter(m=>/rel=["']canonical["']/i.test(m[0]));
  if(canonical.length!==1||!canonical[0][0].includes('href="'+p.url+'"'))throw new Error('standalone canonical mismatch: '+p.id);
- if(/<meta\b[^>]*(?:name=["'](?:robots|googlebot)["'][^>]*content=["'][^"']*noindex|content=["'][^"']*noindex[^>]*name=["'](?:robots|googlebot)["'])/i.test(head))throw new Error('standalone noindex: '+p.id);
+ const rules=head.match(/<meta\b[^>]*name=["'](?:robots|googlebot)["'][^>]*>/gi)||[];
+ if(rules.length!==1||rules[0]!=='<meta name="robots" content="noindex,follow">')throw new Error('winter archive requires noindex,follow: '+p.id);
  if(!/<title>[^<]+<\/title>/i.test(head)||!/<meta\b[^>]*name=["']description["'][^>]*content=["'][^"']+["']/i.test(head))throw new Error('standalone metadata missing: '+p.id);
 }
 module.exports={readStandalonePages,validateStandaloneHtml};
